@@ -7,8 +7,8 @@ export interface TileOption<T extends string> {
 
 /**
  * What the tiles show, which sets their size in tool.css: color strips or pictures with the option's name under them,
- * icons (the filters' marks) in buttons that share the row evenly, with the name inside, or dots: a row with the
- * option's name at the left and a circle of its colors at the right.
+ * icons (the filters' marks) in buttons that share the row evenly, with the name inside, or dots: a circle of the
+ * option's colors with its name centered under it.
  */
 export type TileKind = 'swatch' | 'picture' | 'icon' | 'dot'
 

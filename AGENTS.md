@@ -441,21 +441,24 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   pairs; Bold and Elemental have only the three pairs (Toga, 2026-12-10:
   "Remove All colors option from Bold and Elemental"), so there nothing
   is ringed while every color is on, and the sliders under Refine are the
-  way back to more than two colors. Each option is a row, its name at
-  the left and a circle at the right split top to bottom into equal
-  parts, one for each of its colors (Toga, 2026-12-10, with a sketch of a
-  name beside a circle in two halves: "lets treat the combination options
-  like this"); the circle takes the ring (`COLOR_PAIRS` in
+  way back to more than two colors. Each option is a circle split top
+  to bottom into equal parts, one for each of its colors, with its name
+  centered under it, three to a row (Toga, 2026-12-10, with a sketch of
+  two rows of three circles in two halves: "actually lets arrange it like
+  this"); the circle takes the ring (`COLOR_PAIRS` in
   `src/tool/colorPairs.ts`, `PairPicker` in `src/tool/panelPickers.tsx`).
   The sketch's name, "Combo 1", was taken as a placeholder, so the options
-  keep their color names. Before the circles the options were strips with
-  their names under them. Everything in the Colors card is stacked
+  keep their color names, and its six circles were taken as a layout, not
+  a count: each pack still has three pairs. Earlier the same day the
+  options were strips with their names under them, then rows with the name
+  at the left and a small circle at the right. Everything in the Colors card is stacked
   (Toga, 2026-12-10: "all the colors in the color module need to be
   stacked, and similarly, all the labels for each color need to be under
   the color, swatches, and left-aligned", with "a subtle, tasteful line
   divider between the colors section and the combination section"): the
-  pack strips and the combinations are one to a row, each pack's name
-  under its strip and left-aligned, with a thin line over "Combination". In Toga's
+  pack strips are one to a row, each pack's name under its strip and
+  left-aligned, with a thin line over "Combination". The combinations
+  were stacked too until the circles took three to a row. In Toga's
   version this replaces the pack strips' two rows of two (owner,
   2026-11-13). A version with the combinations' names beside their strips
   was turned down the same day ("Okay, but no"). Picking a pair turns the

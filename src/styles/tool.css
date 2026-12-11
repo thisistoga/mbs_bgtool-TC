@@ -554,22 +554,22 @@
   text-align: left;
 }
 
-/* Dots (the premade pairs; Toga's sketch, 2026-12-10): each option is a row, its name at the left in the size of a
-   slider's name and a circle of its colors at the right, which takes the ring. */
+/* Dots (the premade pairs; Toga's second sketch, 2026-12-10): three to a row, each a circle of the option's colors
+   with its name centered under it. The circle takes the ring. A long name wraps to a second line. */
 .tool-tiles[data-kind='dot'] {
-  --tile-height: 22px;
+  --tile-height: 44px;
+  --name-gap: 8px;
 }
 
 .tool-tiles[data-kind='dot'] .tool-tiles-options {
-  gap: 4px;
+  gap: 12px 8px;
+  /* Room for the top row's ring, 4px past its circle. */
+  padding-top: 4px;
 }
 
 .tool-tiles[data-kind='dot'] .tool-tile {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 10px;
-  /* Room for the circle's ring, 4px past it, inside the row. */
-  padding: 5px 4px 5px 0;
+  justify-items: center;
+  align-content: start;
 }
 
 .tool-tiles[data-kind='dot'] .tool-tile-face {
@@ -578,9 +578,8 @@
 }
 
 .tool-tiles[data-kind='dot'] .tool-tile > .tool-tile-label {
-  order: -1;
-  font-size: 13px;
-  line-height: 16px;
+  max-width: 100%;
+  white-space: normal;
 }
 
 /* A thin line over a group of tiles that follows another in the same card (Colors, then Combination), inset like the

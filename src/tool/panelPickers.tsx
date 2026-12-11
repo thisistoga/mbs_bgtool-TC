@@ -94,9 +94,9 @@ export function PackPicker({ value, onChange }: { value: PackId; onChange: (pack
 /**
  * The pack's premade pairs between its strips and the color sliders, after "All colors" in Primary and Atmospheric
  * (Toga, 2026-12-10; Bold and Elemental have no "All colors"), with a thin line between the two groups. Each option is
- * a row: its name at the left and, at the right, a circle split top to bottom into equal parts, one for each color the
- * option turns on, in hue order (Toga's sketch of 2026-12-10, a name beside a circle in two halves: "lets treat the
- * combination options like this"). The circle takes the ring.
+ * a circle split top to bottom into equal parts, one for each color the option turns on, in hue order, with its name
+ * centered under it, three to a row (Toga's second sketch of 2026-12-10, two rows of three circles in two halves:
+ * "actually lets arrange it like this"). The circle takes the ring.
  */
 export function PairPicker({ pack: packId, mix, onChange }: { pack: PackId; mix: ColorMix; onChange: (mix: ColorMix) => void }) {
   const pack = getPack(packId)
@@ -106,7 +106,7 @@ export function PairPicker({ pack: packId, mix, onChange }: { pack: PackId; mix:
       label="Combination"
       path={PAIR_PATH}
       kind="dot"
-      stacked
+      columns={3}
       divided
       options={options}
       value={shownOption(packId, mix)}
