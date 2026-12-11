@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { getPack, type MoodId } from '@/light'
 import { defaultMix } from '@/light/color/mix'
 import { CHOICE_PATH, MOOD_CHOICES, type MoodChoice } from './moodChoices'
-import { ChoicePicker, FilterPicker, PackPicker, PairPicker } from './panelPickers'
+import { ChoicePicker, circleFill, FilterPicker, PackPicker, PairPicker } from './panelPickers'
 import { choicePicture, moodPicture } from './panelPictures'
 import { MOOD_IDS } from './state'
 import { optionForKey } from './TilePicker'
@@ -54,6 +54,14 @@ describe('panel tiles', () => {
     const html = renderToStaticMarkup(createElement(PairPicker, { pack: 'bold', mix: defaultMix(getPack('bold')), onChange: () => {} }))
     expect(html).toMatch(/<div class="tool-tiles-head"><span class="dialkit-select-label" aria-hidden="true">Combination<\/span><button type="button" class="tool-info" aria-label="About colors" aria-describedby="[^"]+-text">/)
     expect(renderToStaticMarkup(createElement(FilterPicker, { value: 'none', onChange: () => {} }))).not.toContain('tool-info')
+  })
+
+  it('draw a combination\'s circle in equal parts: two halves with the first color at the left, three wedges with the first at the top', () => {
+    expect(circleFill(['#0064E0', '#1FCDF0'])).toBe('conic-gradient(from 180deg, #0064E0 0% 50%, #1FCDF0 50% 100%)')
+    expect(circleFill(['#111111', '#222222', '#333333', '#444444'])).toBe('conic-gradient(from -45deg, #111111 0% 25%, #222222 25% 50%, #333333 50% 75%, #444444 75% 100%)')
+    const html = renderToStaticMarkup(createElement(PairPicker, { pack: 'bold', mix: defaultMix(getPack('bold')), onChange: () => {} }))
+    expect([...html.matchAll(/aria-label="([^"]+)" tabindex/g)].map(([, name]) => name.replaceAll('&amp;', '&'))).toEqual(['Blue & Cyan', 'Yellow & Orange', 'Blue & Yellow', 'Blue, Cyan & Yellow'])
+    expect(html).toContain('conic-gradient(from -60deg, #0064E0 0%')
   })
 
   it('show the four packs with Primary first, its strip from White through Meta Blue to Near-black', () => {

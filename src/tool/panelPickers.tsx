@@ -95,9 +95,20 @@ export function PackPicker({ value, onChange }: { value: PackId; onChange: (pack
 }
 
 /**
+ * A circle's fill in equal parts, one for each color: two halves side by side, the first at the left, and for three or
+ * more colors wedges from the center, the first at the top and the rest clockwise (Toga, 2026-12-10: "a three-way
+ * circle").
+ */
+export function circleFill(hexes: readonly string[]): string {
+  const part = 100 / hexes.length
+  const stops = hexes.map((hex, index) => `${hex} ${index * part}% ${(index + 1) * part}%`).join(', ')
+  return `conic-gradient(from ${hexes.length === 2 ? 180 : -180 / hexes.length}deg, ${stops})`
+}
+
+/**
  * The pack's premade pairs between its strips and the color sliders, after "All colors" in Primary and Atmospheric
  * (Toga, 2026-12-10; Bold and Elemental have no "All colors"), with a thin line between the two groups. Each option is
- * a circle split top to bottom into equal parts, one for each color the option turns on, in hue order, with its name
+ * a circle in equal parts (`circleFill`), one for each color the option turns on, in hue order, with its name
  * centered under it, three to a row (Toga's second sketch of 2026-12-10, two rows of three circles in two halves:
  * "actually lets arrange it like this"). The circle takes the ring.
  */
@@ -117,9 +128,7 @@ export function PairPicker({ pack: packId, mix, onChange }: { pack: PackId; mix:
       onChange={(name) => onChange(optionMix(packId, name))}
       tile={(option) => {
         const shares = optionMix(packId, option.value).shares
-        return hueOrder(pack)
-          .filter((index) => shares[index] > 0)
-          .map((index) => <span key={pack.colors[index].hex} style={{ background: pack.colors[index].hex }} />)
+        return <span style={{ background: circleFill(hueOrder(pack).filter((index) => shares[index] > 0).map((index) => pack.colors[index].hex)) }} />
       }}
     />
   )

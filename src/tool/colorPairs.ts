@@ -1,7 +1,7 @@
 import { getPack, type ColorPack, type PackId } from '@/light'
 import { defaultMix, isColorOn, mixFromShares, type ColorMix } from '@/light/color/mix'
 
-/** A premade pair of a pack's colors: each color by its name in the pack, with its percent of the picture. */
+/** A premade pair of a pack's colors, or a few more: each color by its name in the pack, with its percent of the picture. */
 export interface ColorPair {
   name: string
   colors: readonly (readonly [name: string, percent: number])[]
@@ -11,7 +11,8 @@ export interface ColorPair {
  * The premade pairs under each pack's strips, over the color sliders (Toga, 2026-12-10: "add another module that
  * includes a few premade color pairs", "Blue and teal", "Yellow and orange", "blue and yellow"; teal is the pack's
  * Cyan). Picking one turns the pack's other colors off and sets the two at these percents, which the sliders then
- * adjust. Bold's three are the ones Toga named. The other packs' pairs and every percent are first guesses.
+ * adjust. Bold's three are the ones Toga named. The other packs' pairs and every percent are first guesses. Bold has a
+ * fourth option of three colors (Toga, 2026-12-10: "Add this combination to the bold color pack: blue, teal, yellow").
  */
 export const COLOR_PAIRS: Readonly<Record<PackId, readonly ColorPair[]>> = {
   primary: [
@@ -23,6 +24,7 @@ export const COLOR_PAIRS: Readonly<Record<PackId, readonly ColorPair[]>> = {
     { name: 'Blue & Cyan', colors: [['Meta Blue', 60], ['Cyan', 40]] },
     { name: 'Yellow & Orange', colors: [['Yellow', 50], ['Orange-red', 50]] },
     { name: 'Blue & Yellow', colors: [['Meta Blue', 60], ['Yellow', 40]] },
+    { name: 'Blue, Cyan & Yellow', colors: [['Meta Blue', 50], ['Cyan', 25], ['Yellow', 25]] },
   ],
   elemental: [
     { name: 'Blue & Lime', colors: [['Meta Blue', 60], ['Lime', 40]] },

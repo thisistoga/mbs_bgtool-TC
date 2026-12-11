@@ -5,13 +5,13 @@ import { ALL_COLORS, COLOR_PAIRS, optionMix, optionNames, pairMix, shownOption, 
 import { openingState, parseQuery, toQuery } from './state'
 
 describe('the premade color pairs', () => {
-  it('are three for every pack, each two of the pack\'s own colors, with the pairs Toga named in Bold', () => {
+  it('are three pairs for every pack, each of the pack\'s own colors, with the pairs Toga named in Bold and Bold\'s fourth option of three colors', () => {
     for (const id of PACK_IDS) {
       const names = getPack(id).colors.map((color) => color.name)
-      expect(COLOR_PAIRS[id], id).toHaveLength(3)
-      expect(new Set(COLOR_PAIRS[id].map((pair) => pair.name)).size, id).toBe(3)
-      for (const pair of COLOR_PAIRS[id]) {
-        expect(pair.colors, pair.name).toHaveLength(2)
+      expect(COLOR_PAIRS[id], id).toHaveLength(id === 'bold' ? 4 : 3)
+      expect(new Set(COLOR_PAIRS[id].map((pair) => pair.name)).size, id).toBe(COLOR_PAIRS[id].length)
+      for (const [index, pair] of COLOR_PAIRS[id].entries()) {
+        expect(pair.colors, pair.name).toHaveLength(index < 3 ? 2 : 3)
         for (const [name] of pair.colors) expect(names, pair.name).toContain(name)
       }
     }
@@ -19,6 +19,7 @@ describe('the premade color pairs', () => {
       ['Meta Blue', 'Cyan'],
       ['Yellow', 'Orange-red'],
       ['Meta Blue', 'Yellow'],
+      ['Meta Blue', 'Cyan', 'Yellow'],
     ])
   })
 
@@ -28,7 +29,7 @@ describe('the premade color pairs', () => {
       for (const pair of COLOR_PAIRS[id]) {
         const percents = mixPercents(pack, pairMix(pack, pair))
         expect(percents.reduce((sum, percent) => sum + percent, 0), pair.name).toBe(100)
-        expect(percents.filter((percent) => percent > 0), pair.name).toHaveLength(2)
+        expect(percents.filter((percent) => percent > 0), pair.name).toHaveLength(pair.colors.length)
         for (const percent of percents) expect(percent % Math.round(MIX_STEP * 100), pair.name).toBe(0)
         for (const [name, percent] of pair.colors) expect(percents[pack.colors.findIndex((color) => color.name === name)], pair.name).toBe(percent)
       }
@@ -81,8 +82,9 @@ describe('the premade color pairs', () => {
     expect(shownOption('bold', setStep(bold, picked, 0, 0.75))).toBe(blueCyan.name)
     expect(shownOption('primary', defaultMix(getPack('primary')))).toBe(ALL_COLORS)
     expect(shownOption('atmospheric', defaultMix(getPack('atmospheric')))).toBe(ALL_COLORS)
-    // Cyan and Orange-red is no premade pair, and three colors are neither a pair nor all.
+    // Cyan and Orange-red is no premade pair, and neither are Meta Blue, Cyan and Orange-red.
     expect(shownOption('bold', parseMix(bold, 'cyan:50,orange-red:50'))).toBeNull()
-    expect(shownOption('bold', parseMix(bold, 'meta-blue:50,cyan:25,yellow:25'))).toBeNull()
+    expect(shownOption('bold', parseMix(bold, 'meta-blue:50,cyan:25,yellow:25'))).toBe('Blue, Cyan & Yellow')
+    expect(shownOption('bold', parseMix(bold, 'meta-blue:50,cyan:25,orange-red:25'))).toBeNull()
   })
 })
