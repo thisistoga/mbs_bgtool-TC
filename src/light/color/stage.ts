@@ -587,11 +587,14 @@ export function prepareColorStage(input: ColorStageInput): PreparedColorStage | 
   const noWhite = noWhiteAmount(pack, solved.colors, level)
   const peakSeen = anchor ? (anchor.design.grid.seen ?? anchor.design.grid.lightness) : (grid.seen ?? grid.lightness)
   const lightRangeGrid = anchor ? anchor.design.grid.lightness : grid.lightness
+  // Softer shadows with one or two colors on (softenLight in stageGlsl.ts). Not in Contour, whose dark is its design:
+  // there the rise turned the faint haze inside a rim into a blot of color. Not in light mode.
+  const soften = solved.colors.length <= 2 && level <= 0 && !id.startsWith('contour.') ? 1 : 0
   const textures = { ...fieldTextures(input.gpu, grid, solved.values), uMixRamps: rampTexture(input.gpu, solved.colors, grid, solved, pack.id, noWhite) }
   return {
     chunk: COLOR_STAGE_GLSL,
     // The engine's glow reads the colors' dim paths with these, so a glow fades through the same colors as its light.
-    uniforms: { ...stageUniforms(solved), uMixBridgeSize: [grid.width, grid.height], ...glowDimUniforms(stageDimPaths(solved.colors)), ...lightModeUniforms(pack, level, solved.colors, lightRangeGrid), ...noWhiteUniforms(solved.colors, noWhite, peakSeen), uMixSoften: solved.colors.length <= 2 && level <= 0 ? 1 : 0 },
+    uniforms: { ...stageUniforms(solved), uMixBridgeSize: [grid.width, grid.height], ...glowDimUniforms(stageDimPaths(solved.colors)), ...lightModeUniforms(pack, level, solved.colors, lightRangeGrid), ...noWhiteUniforms(solved.colors, noWhite, peakSeen), uMixSoften: soften },
     textures,
     release() {
       for (const target of Object.values(textures)) input.gpu.release(target)

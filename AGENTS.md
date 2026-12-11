@@ -563,17 +563,23 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   was one color mixed with white. The MCP server still asks for two
   colors. `scripts/light/one-color-sheet.mjs` renders every color alone
   in each mood.
-- Pictures with one or two colors on have softer shadows (Toga,
-  2026-12-10: "please soften the shadow effect, its really muddying the
-  colors"). Dim light rises, most in the lower middle of the range, so a
-  light color's shadow is a nearer shade of it (Yellow's a deep gold, not
-  brown; Meta Blue's a mid blue, not navy). Black stays black, bright
-  light stays as it is, and the dark colors (Slate, Forest, Plum,
-  Near-black) stay dark. It covers every mood. Three or more colors and
-  light mode draw as before (`SOFTEN_TO`, `SOFTEN_BY` and `softenLight`
-  in `src/light/color/stageGlsl.ts`, `uMixSoften` in
-  `src/light/color/stage.ts`). In Toga's version this is an exception to
-  the design's light and dark layout staying the same in every mix.
+- Sunrise and Rush pictures with one or two colors on have softer
+  shadows (Toga, 2026-12-10: "please soften the shadow effect, its really
+  muddying the colors", then of Yellow with Orange-red going olive and
+  maroon: "look at how muddy this is"). A light color drawn in dim light
+  is a muddy shade: dark Yellow is olive and brown. So a color below its
+  own swatch's light rises toward 0.8 of it, and its shadow is a deeper
+  shade that still reads as the color (Yellow's a gold, Orange-red's a
+  red, Meta Blue's a deep blue). The rise fades out toward black, and the
+  dark colors, whose swatches are dark, barely move. Contour is left out:
+  there the rise turned the faint haze inside a rim into a blot of color.
+  Three or more colors and light mode draw as before (`SOFTEN_FLOOR`,
+  `SOFTEN_FROM` and `softenLight` in `src/light/color/stageGlsl.ts`,
+  `uMixSoften` in `src/light/color/stage.ts`;
+  `scripts/light/shadow-sheet.mjs` renders the sheet). A first version
+  the same day raised all dim light by a fixed curve and left Yellow
+  olive. In Toga's version this is an exception to the design's light and
+  dark layout staying the same in every mix.
 - The color sliders sit under a row named "Refine" that shows and hides
   them (Toga, 2026-12-10: "make a show/hide for the sliders and call it
   'refine' for now"). They are hidden when the page loads, and the row

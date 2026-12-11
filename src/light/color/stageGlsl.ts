@@ -12,11 +12,13 @@ const LINE_LIGHTER = [0.04, 0.12] as const
 const NEAR_BLACK = [0.045, 0.085] as const
 /**
  * Softer shadows in pictures with one or two colors on (Toga, 2026-12-10: "please soften the shadow effect, its really
- * muddying the colors"): light (cube root of luminance) under SOFTEN_TO rises, most at half of it, by SOFTEN_BY / 16
- * of SOFTEN_TO, so a light color's shadow is a nearer shade of it (Yellow's a deep gold, not brown).
+ * muddying the colors", then of Yellow with Orange-red going olive and maroon: "look at how muddy this is"). A color
+ * below its own swatch's light (cube root of luminance) rises toward SOFTEN_FLOOR of it, so its shadow is a deeper
+ * shade that still reads as the color: Yellow's a gold, not olive or brown. The rise fades out over SOFTEN_FROM toward
+ * black, so near-black stays as it is. Contour is left out (stage.ts).
  */
-const SOFTEN_TO = 0.8
-const SOFTEN_BY = 3
+const SOFTEN_FLOOR = 0.8
+const SOFTEN_FROM = [0.06, 0.4] as const
 
 /**
  * Oklab hue gap (degrees) over which two neighbours' colors at a pixel's light count as turned far apart, from none to
@@ -217,16 +219,12 @@ vec3 mixLightShades(vec3 c, float w[5], float yE, float near[5]) {
   return mix(c, outColor, uMixGround);
 }
 
-// Softer shadows (uMixSoften, stage.ts): the dim light a color is drawn at, raised in the lower middle of the range. Black stays black and light from SOFTEN_TO up stays as it is, with no step at either end.
+// Softer shadows (uMixSoften, stage.ts): the light color k is drawn at, raised toward SOFTEN_FLOOR of its own swatch's
+// light (uMixField z is the swatch's luminance). Black stays black, and light over the floor stays as it is.
 uniform float uMixSoften;
-float softenLight(float l) {
-  float d = clamp(l / ${SOFTEN_TO.toFixed(3)}, 0.0, 1.0);
-  return l + uMixSoften * ${(SOFTEN_BY * SOFTEN_TO).toFixed(4)} * d * d * (1.0 - d) * (1.0 - d);
-}
-// How much of the rise a color takes: none for the dark colors (Slate, Forest, Plum, Near-black; uMixField z is the
-// swatch's luminance), which stay dark, all of it from Meta Blue up.
-float softenShare(int k) {
-  return smoothstep(0.06, 0.11, uMixField[k].z);
+float softenLight(float l, int k) {
+  float floorL = ${SOFTEN_FLOOR.toFixed(3)} * pow(max(uMixField[k].z, 0.0), 1.0 / 3.0);
+  return l + uMixSoften * max(floorL - l, 0.0) * smoothstep(${SOFTEN_FROM[0].toFixed(3)}, ${SOFTEN_FROM[1].toFixed(3)}, l);
 }
 
 vec3 colorStage(vec2 uv, vec3 radiance) {
@@ -306,8 +304,8 @@ vec3 colorStage(vec2 uv, vec3 radiance) {
     own[k] = vec3(1.0);
     hs[k] = vec2(0.0);
     if (k >= uMixCount) continue;
-    // A color that isn't dark shows the shade of its raised light (softenLight), so its shadow keeps more of its color.
-    float Lk = uMixSoften > 0.0 ? mix(L, softenLight(L), softenShare(k)) : L;
+    // A color shows the shade of its raised light (softenLight), so its shadow keeps its color.
+    float Lk = uMixSoften > 0.0 ? softenLight(L, k) : L;
     own[k] = mixColorAt(k, Lk, yE * (Lk * Lk * Lk) / max(L * L * L, 1e-8), near[k]);
     hs[k] = mixHueSat(own[k]);
   }
@@ -430,13 +428,16 @@ vec3 colorStage(vec2 uv, vec3 radiance) {
     for (int k = 0; k < 5; k++) w[k] = k < uMixCount ? qk[k] / max(s2, 1e-6) : 0.0;
     return mixLightShades(drawn * uExposureScale, w, yE, near) / uExposureScale;
   }
-  // Softer shadows: the luminance rises with the pixel's share of colors that aren't dark.
+  // Softer shadows: the luminance rises to each color's raised light, by the color's share of the pixel.
   if (uMixSoften > 0.0) {
-    float soft = 0.0;
-    for (int k = 0; k < 5; k++) if (k < uMixCount) soft += qk[k] * softenShare(k);
     float l = pow(max(yE, 0.0), 1.0 / 3.0);
-    float raised = softenLight(l);
-    y *= mix(1.0, (raised * raised * raised) / max(yE, 1e-8), soft / max(s2, 1e-6));
+    float raised = 0.0;
+    for (int k = 0; k < 5; k++) {
+      if (k >= uMixCount) continue;
+      float lk = softenLight(l, k);
+      raised += qk[k] * lk * lk * lk;
+    }
+    y *= raised / max(s2, 1e-6) / max(yE, 1e-8);
   }
   // The design's luminance, whatever the colors and the mix, so the light and dark layout never moves; only a meeting
   // line's light rises (in light) or dims (in dim light).
