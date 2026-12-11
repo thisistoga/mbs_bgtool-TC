@@ -111,7 +111,7 @@ const CANT_DRAW_STYLE: CSSProperties = {
 
 const DRAG_HINT = 'Drag to reposition the gradient'
 /** The sample headline, to see how a background holds type (Toga, 2026-12-11). On the preview only, never exported. */
-const HEADLINE = 'Lorem ipsum dolor sit amet consectetur'
+const HEADLINE = 'Lorem ipsum dolor sit amet'
 
 const sizeKey = (size: Box) => `${size.width}x${size.height}`
 
@@ -122,7 +122,7 @@ export interface PreviewProps {
   paused: boolean
   /** Shows the drag hint on the image once the image is drawn. */
   hint: boolean
-  /** The sample headline over the image: at the left, or centered with centered text; none when left out. */
+  /** The sample headline over the image: at the upper left, or centered with centered text; none when left out. */
   headline?: 'left' | 'center'
   /**
    * The line being dragged, from the press point to the pointer, in frame units measured from the image: at most

@@ -1311,9 +1311,9 @@
 
 .tool-headline {
   position: absolute;
-  top: 50%;
-  left: 7cqw;
-  width: min(86cqw, 11em);
+  top: 7cqmin;
+  left: 7cqmin;
+  width: min(calc(100cqw - 14cqmin), 11em);
   margin: 0;
   color: #fff;
   font-size: clamp(14px, min(7.5cqw, 11cqh), 96px);
@@ -1322,10 +1322,10 @@
   letter-spacing: -0.01em;
   text-align: left;
   pointer-events: none;
-  transform: translateY(-50%);
 }
 
 .tool-headline[data-align='center'] {
+  top: 50%;
   left: 50%;
   text-align: center;
   transform: translate(-50%, -50%);

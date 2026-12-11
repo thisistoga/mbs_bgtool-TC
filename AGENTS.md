@@ -660,9 +660,15 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   that's maybe 5 to 7 words long", "the option to position it either
   left-aligned or center-aligned with center text alignment"). A last
   step in the panel, "Test with a headline", has Off, Left and Center;
-  Off is the default. The headline reads "Lorem ipsum dolor sit amet
-  consectetur" in Optimistic Medium, white, at the middle of the image's
-  height, sized from the image so it keeps its place in every format.
+  Off is the default. The headline reads "Lorem ipsum dolor sit amet",
+  five words, in Optimistic Medium, white, sized from the image so it
+  keeps its place in every format. Left puts it at the image's upper
+  left corner with left-aligned text, and Center at the image's middle
+  with centered text (Toga, 2026-12-11, later: "a five-word lorem ipsum
+  type headline that can be placed and locked to the upper left", "or
+  center placed (center-aligned)", "the ability to turn that on and
+  off"). Before that it had six words and Left sat at the middle of the
+  image's height.
   It is on the preview only: not in the exports, the link or the
   history. In Toga's version this replaces the owner's removal of the
   sample headline toggle on 2026-11-09 (`HeadlinePicker` in
