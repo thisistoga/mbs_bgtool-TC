@@ -531,6 +531,16 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   and spacing. The panel is taller than before and scrolls in a short
   window; the rules that made it smaller in a short window no longer
   change the spacing.
+- `FORK_CHANGES.md` at the top of the repo lists every way Toga's version
+  differs from the owner's build, written for the owner's AI to read
+  (Toga, 2026-12-11: "Are you keeping track of the changes and
+  deviations we're making from the Eric build? If not, can you start
+  doing that and then documenting it in a way that would be simple for
+  his AI to understand?"). Every change to Toga's version adds or edits
+  its entry there in the same commit: what the user sees, why, the
+  files, whether the owner's picture code is touched, and any owner
+  rule it departs from. When the owner's newer work is merged in, the
+  commit it compares against is updated.
 - Toga's version was restarted on the owner's build of 2026-12-11
   (upstream `awe` 72fea63: the new Sunrise from blurred crops of the
   Meta symbol, the Saffron hexes and pair rules, four Sunrise positions,
