@@ -569,6 +569,11 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   2026-12-11: "also add tan, blue, plum as a combo"), at Tan 35, Meta
   Blue 40 and Plum 25, a guess. Saffron disallows Tan next to Meta Blue
   and next to Plum, so no order of these three avoids a disallowed pair.
+- Elemental has a seventh option of four colors, "Sand, Lime, Blue &
+  Plum" (Toga, 2026-12-11, with a picture of the sliders: "add this as a
+  default too"), at Tan 20, Lime 20, Meta Blue 35 and Plum 25 with
+  Forest off, the percents in the picture. "Default" was taken to mean a
+  premade option; the pack still starts on its first option.
 - Meta Blue is the first color in every pack strip, then the pack's
   other colors in the pack's order (Toga, 2026-12-11: "for all the color
   pack colors, blue should be the first color in each of those strips").

@@ -8,10 +8,10 @@ describe('the premade color pairs', () => {
   it('are three pairs or four options for every pack, each of the pack\'s own colors, with the pairs Toga named in Bold and Bold\'s fourth option of three colors', () => {
     for (const id of PACK_IDS) {
       const names = getPack(id).colors.map((color) => color.name)
-      expect(COLOR_PAIRS[id], id).toHaveLength(id === 'bold' ? 4 : id === 'elemental' ? 6 : 3)
+      expect(COLOR_PAIRS[id], id).toHaveLength(id === 'bold' ? 4 : id === 'elemental' ? 7 : 3)
       expect(new Set(COLOR_PAIRS[id].map((pair) => pair.name)).size, id).toBe(COLOR_PAIRS[id].length)
       for (const [index, pair] of COLOR_PAIRS[id].entries()) {
-        expect(pair.colors, pair.name).toHaveLength((id === 'bold' && index === 3) || (id === 'elemental' && index >= 4) ? 3 : 2)
+        expect(pair.colors, pair.name).toHaveLength(id === 'elemental' && index === 6 ? 4 : (id === 'bold' && index === 3) || (id === 'elemental' && index >= 4) ? 3 : 2)
         for (const [name] of pair.colors) expect(names, pair.name).toContain(name)
       }
     }
