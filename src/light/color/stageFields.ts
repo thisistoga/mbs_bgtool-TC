@@ -157,6 +157,8 @@ export function lookParts(recipe: RecipeId, params: Readonly<Record<string, Para
       return contourMergedParts(params)
     case 'rush.split':
       return rushParts(params, aspect)
+    case 'rush.point':
+      return []
     default: {
       const unknown: never = recipe
       throw new Error(`No parts for ${String(unknown)}`)

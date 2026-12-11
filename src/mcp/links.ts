@@ -559,6 +559,15 @@ const PLACEMENT_LINES: Readonly<Record<MoodId, readonly LightDrag[]>> = {
     { from: [0.5, 0.88], to: [0.5, 0.12] },
     { from: [0.12, 0.5], to: [0.88, 0.5] },
   ],
+  // Rush Part Two is an experiment in the panel only; the server doesn't offer it, and a link that names it gets Rush's lines.
+  rush2: [
+    { from: [0.82, 0.82], to: [0.18, 0.2] },
+    { from: [0.18, 0.82], to: [0.82, 0.2] },
+    { from: [0.88, 0.5], to: [0.12, 0.5] },
+    { from: [0.82, 0.18], to: [0.18, 0.82] },
+    { from: [0.5, 0.88], to: [0.5, 0.12] },
+    { from: [0.12, 0.5], to: [0.88, 0.5] },
+  ],
 }
 
 function sameDrag(a: LightDrag | undefined, b: LightDrag | undefined): boolean {

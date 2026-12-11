@@ -25,6 +25,7 @@ const MOOD_LINES: Readonly<Record<MoodId, string>> = {
   sunset: 'bands of color stacked along a line, like a sky at sunrise',
   contour: "light along the curved edge of a crop of the Meta logo's outline",
   rush: 'soft bands of light smeared along their length, like a long exposure',
+  rush2: 'streaks of color running to one point, like a motion blur',
 }
 
 const point = ([x, y]: LightPoint) => `(${x}, ${y})`

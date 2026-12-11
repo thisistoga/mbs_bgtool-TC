@@ -563,6 +563,43 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   lines level off just over the top. In every pack, not in light mode,
   and Sunrise and Contour draw as before.
   `scripts/light/rush-type-sheet.mjs` renders Rush with the headline on.
+- "Rush Part Two" is a fourth mood, an experiment next to Rush (Toga,
+  2026-12-11: "for experimentation purposes, can you please create
+  another mood called 'Rush Part Two'? With that, please explore this
+  new one-point perspective 'Rush' we've been talking about"; before
+  that, of Rush: "Rush is basically supposed to be like a motion blur
+  effect, like going 200 mph. I don't know if this is really working,
+  especially when we add a bunch of different colors"). Rush is
+  unchanged. The code ids are mood `rush2` and look `rush.point`
+  (`src/light/recipes/rush/point.ts`, `src/light/color/rushPointStage.ts`).
+  - The picture is a blur toward one vanishing point. The colors that
+    are on are wedges of a fan round the point, in the pack's allowed
+    order (Saffron), each covering its slider share of the frame, and
+    they blend straight into each other with no dark or white between
+    them. Streaks run along the rays.
+  - A streak changes a color only within its own shades: a shadow in
+    Yellow is a deeper yellow, and no streak is paler than a light
+    shade of its color, so there is no white unless the pack's White or
+    Ice is on.
+  - Without a dragged line the point sits just outside the frame, at one
+    of eight places by seed (the four corners and the middles of the
+    four sides), so "Randomized Position" moves it. A dragged line
+    starts at the point and aims at the pack's other colors, with Meta
+    Blue round them; a longer line gives stronger streaks. With the
+    point inside the frame a soft glow in a light shade of the lightest
+    color covers the place where the rays meet, and the colors run down
+    both sides of the line.
+  - Changing the pack keeps the point and the streaks; the sliders
+    change only the colors' widths.
+  - It works with the filters, the formats, Export, Export video and
+    the timeline (the streaks grow along the line). Light mode is a
+    first pass: each color is drawn halfway to White or Ice.
+  - The MCP server does not offer it. Its panel picture is
+    `public/panel/rush-point.webp`, and a long name under a mood picture
+    now wraps to a second line. `scripts/light/rush2-sheet.mjs` renders
+    its sheets (`--set packs`, `seeds`, `formats`, `type`, `drags`).
+  - Not decided: whether it replaces Rush, its name, and the point's
+    default places.
 - The card over the circles is titled "Color mix", not "Combinations",
   and the row that shows the sliders reads "Adjust the color mix" (Toga,
   2026-12-11: "Change 'combinations' to 'color mix'"; the row's wording

@@ -1332,3 +1332,9 @@
   text-align: center;
   transform: translate(-50%, -50%);
 }
+
+/* A long name under a picture wraps to a second line (Rush Part Two, 2026-12-11) instead of being cut short. */
+.tool-tiles[data-kind='picture'] .tool-tile > .tool-tile-label {
+  max-width: 100%;
+  white-space: normal;
+}

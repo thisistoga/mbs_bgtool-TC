@@ -19,9 +19,9 @@ const elemental = getPack('elemental')
 const ORIGINS = [DEFAULT_APP_ORIGIN, 'http://localhost:3000']
 
 describe('MCP links, origin checks, variants, and diffs', () => {
-  it('name the moods as the panel does, translating Sunrise to sunset internally', () => {
+  it('name the moods as the panel does, translating Sunrise to sunset internally, and leave out the Rush Part Two experiment', () => {
     expect(Object.entries(MOOD_BY_NAME).map(([name, mood]) => [mood, name])).toEqual(
-      MOOD_OPTIONS.map(({ value, label }) => [value, label.toLowerCase()]),
+      MOOD_OPTIONS.filter(({ value }) => value !== 'rush2').map(({ value, label }) => [value, label.toLowerCase()]),
     )
     const { query, settings } = makeLink({ mood: 'Sunrise', pack: 'Bold', seed: 7 })
     expect(query).toContain('mood=sunset')

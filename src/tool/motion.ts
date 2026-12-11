@@ -180,6 +180,13 @@ function rushLine(look: RecipeId, seed: number, aspect: number): LightDrag | und
   return lineAlong(toFrame([x, y], aspect), [Math.cos(angle), Math.sin(angle)], Math.max(SHORTEST_LINE, reach), aspect)
 }
 
+/** Rush Part Two: from the vanishing point along the fan's axis, at full speed. */
+function pointLine(look: RecipeId, seed: number, aspect: number): LightDrag | undefined {
+  const { point, axis } = buildScene(look, getPack(COLOR_DESIGN_PACK), seed, { ...FIXED_CONTROLS.rush2 }, aspect).params
+  if (!Array.isArray(point) || point.length < 2 || typeof axis !== 'number' || !point.every(Number.isFinite)) return undefined
+  return lineAlong(toFrame([point[0], point[1]], aspect), [Math.cos(axis), Math.sin(axis)], 0.9, aspect)
+}
+
 /** A line straight up the frame from just below its bottom edge, the clip script's first line, when a look's own can't be read. */
 const RISE: LightDrag = { from: [0.5, 1.02], to: [0.5, -0.15] }
 
@@ -197,6 +204,8 @@ export function defaultLine(look: RecipeId, seed: number, aspect: number): Light
       return contourLine(look, seed, aspect) ?? RISE
     case 'rush':
       return rushLine(look, seed, aspect) ?? RISE
+    case 'rush2':
+      return pointLine(look, seed, aspect) ?? RISE
     default: {
       const unknown: never = mood
       throw new Error(`Unknown mood: ${String(unknown)}`)

@@ -22,6 +22,7 @@ export const FIXED_CONTROLS: Readonly<Record<MoodId, Omit<ControlValues, 'drag'>
   sunset: { intensity: 0.5, softness: 0.5, mood: 0.5 },
   contour: { intensity: 0.5, softness: 0.5, mood: 0.5 },
   rush: { intensity: 0.5, softness: 0.5, mood: 0.5 },
+  rush2: { intensity: 0.5, softness: 0.5, mood: 0.5 },
 }
 
 export interface RecipeMapping {
@@ -144,6 +145,11 @@ export function lightPlace(scene: Scene, aspect: number): LightPoint | null {
       const start = pairOf(params.run)
       return start ? [start[0] / fw + 0.5, start[1] / fh + 0.5] : null
     }
+    case 'rush.point': {
+      // The vanishing point.
+      const point = pairOf(params.point)
+      return point ? [point[0] / fw + 0.5, point[1] / fh + 0.5] : null
+    }
     default: {
       const unknown: never = scene.recipe
       throw new Error(`Unknown recipe: ${String(unknown)}`)
@@ -253,6 +259,7 @@ export function moodForPoint(recipeId: RecipeId, pack: ColorPack, seed: number, 
       return path ? onSliderStep(nearestOnPath(path, point, aspect)) : null
     }
     case 'rush':
+    case 'rush2':
       return null
     default: {
       const unknown: never = mood
@@ -285,6 +292,7 @@ export function keepsLine(recipeId: RecipeId, pack: ColorPack, seed: number, asp
       return Math.min(...nearestOnStretches(path, start, aspect).map((f) => f.distance)) <= KEEP_LINE_DISTANCE
     }
     case 'rush':
+    case 'rush2':
       return true
     default: {
       const unknown: never = mood
@@ -311,6 +319,7 @@ function moodShift(recipeId: RecipeId, pack: ColorPack, seed: number, aspect: nu
       return [b[0] - a[0], b[1] - a[1]]
     }
     case 'rush':
+    case 'rush2':
       return [0, 0]
     default: {
       const unknown: never = mood

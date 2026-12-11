@@ -40,6 +40,7 @@ export const MOOD_OPTIONS = [
   { value: 'sunset', label: 'Sunrise' },
   { value: 'contour', label: 'Contour' },
   { value: 'rush', label: 'Rush' },
+  { value: 'rush2', label: 'Rush Part Two' },
 ] satisfies { value: MoodId; label: string }[]
 
 export const PACK_OPTIONS = PACKS.map((pack) => ({ value: pack.id, label: pack.name }))

@@ -20,6 +20,8 @@ import { blurGrid, buildFields, COVERAGE_SPLIT, GRID_SHORT, gridSize, lightSlope
 import { assignFields, colorFields, coloredByParts, farPairs, guardedParts, KIND_DARK, KIND_PLAIN, KIND_TO_NEIGHBOR, lightPartHolds, neighbourPairs, softFields, solveWeights, stageColors, stageDimPaths, STAGE_SHARPNESS, type StageColor } from './stageSolve'
 import { designPeak, noWhiteAmount, noWhiteRamp, noWhiteUniforms } from './stageNoWhite'
 import { prepareSunsetSymbolStage } from './sunsetStage'
+import { prepareRushPointStage } from './rushPointStage'
+import { fieldsOnlyParams } from '../recipes/rush/point'
 
 /**
  * The pack every design is drawn in while the color stage is on, so one mood, seed, drag and format give one
@@ -51,6 +53,7 @@ export function withColorMix(scene: Scene, pack: ColorPack, mix: ColorMix, groun
 /** Looks that render their design lightness alone (grey) for the stage, in place of a design drawn in a pack. */
 const LIGHTNESS_ONLY: Partial<Record<RecipeId, (params: Scene['params']) => Scene['params']>> = {
   'sunset.merged': lightnessOnlyParams,
+  'rush.point': fieldsOnlyParams,
 }
 
 /** What the renderer adds to a scene's recipe shaders and draws while the stage is on. */
@@ -556,6 +559,11 @@ export function prepareColorStage(input: ColorStageInput): PreparedColorStage | 
   const id = input.program.id
   if (id === 'sunset.merged') {
     const { prepared, report } = prepareSunsetSymbolStage(input, COLOR_DESIGN_PACK)
+    lastReport = report
+    return prepared
+  }
+  if (id === 'rush.point') {
+    const { prepared, report } = prepareRushPointStage(input, COLOR_DESIGN_PACK)
     lastReport = report
     return prepared
   }

@@ -148,7 +148,7 @@ function prepareStage(
   const designEngine = forDesign(recipeUniforms)
   const exposureScale = 2 ** exposure
   let anchor: ColorStageAnchor | undefined
-  if (settings.anchor && program.id !== 'sunset.merged') {
+  if (settings.anchor && program.id !== 'sunset.merged' && program.id !== 'rush.point') {
     const anchorResolved = resolveScene(program, { ...scene, params: { ...settings.anchor } })
     const anchorCtx = recipeContext(anchorResolved, ctx.aspect)
     const anchorEngine = forDesign(program.uniforms(anchorCtx))

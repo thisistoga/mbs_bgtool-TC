@@ -4,6 +4,7 @@ import { contourHalo } from './contour/halo'
 import { contourMerged } from './contour/merged'
 import { contourRim } from './contour/rim'
 import { contourStreaks } from './contour/streaks'
+import { rushPoint } from './rush/point'
 import { rushSplit } from './rush/split'
 import { sunsetBands } from './sunset/bands'
 import { sunsetBlooms } from './sunset/blooms'
@@ -21,6 +22,7 @@ export const RECIPES: Readonly<Record<RecipeId, RecipeDefinition>> = {
   'contour.streaks': contourStreaks,
   'contour.merged': contourMerged,
   'rush.split': rushSplit,
+  'rush.point': rushPoint,
 }
 
 export const RECIPE_LIST: readonly RecipeDefinition[] = RECIPE_IDS.map((id) => RECIPES[id])

@@ -72,7 +72,7 @@ describe('panel tiles', () => {
 
   it('have a picture for every mood', () => {
     const pictures = MOOD_IDS.map((mood) => moodPicture(mood))
-    expect(pictures).toEqual(['/panel/sunset-merged.webp', '/panel/contour-merged.webp', '/panel/rush-split.webp'])
+    expect(pictures).toEqual(['/panel/sunset-merged.webp', '/panel/contour-merged.webp', '/panel/rush-split.webp', '/panel/rush-point.webp'])
     expect(pictures.filter((src) => !existsSync(path.join(process.cwd(), 'public', src)))).toEqual([])
   })
 

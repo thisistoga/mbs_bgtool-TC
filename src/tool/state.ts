@@ -40,7 +40,7 @@ export interface ToolState {
   light: boolean
 }
 
-export const MOOD_IDS: readonly MoodId[] = ['sunset', 'contour', 'rush']
+export const MOOD_IDS: readonly MoodId[] = ['sunset', 'contour', 'rush', 'rush2']
 export const SEED_MIN = 1
 export const SEED_MAX = 100
 
@@ -53,6 +53,7 @@ export const MOOD_LOOKS: Readonly<Record<MoodId, RecipeId>> = {
   sunset: 'sunset.merged',
   contour: 'contour.merged',
   rush: 'rush.split',
+  rush2: 'rush.point',
 }
 
 /** The format a link without one, or with one the tool doesn't know, opens on. */

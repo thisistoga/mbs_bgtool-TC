@@ -17,12 +17,13 @@ const LOOK_SIZE = { width: 384, height: 216 }
 /** The pack every picture is drawn in (owner, 2026-11-06). */
 const PACK_ID = 'atmospheric'
 /** The moods the panel shows. */
-const MOODS = ['sunset', 'contour', 'rush']
+const MOODS = ['sunset', 'contour', 'rush', 'rush2']
 /** The seed each mood picture uses, by look; 1 if not listed. */
 const SEEDS = {
   'sunset.merged': 1,
   'contour.merged': 1,
   'rush.split': 1,
+  'rush.point': 9,
 }
 
 const argv = process.argv.slice(2)

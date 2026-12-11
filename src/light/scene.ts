@@ -1,8 +1,11 @@
 import type { ColorPack, PackId } from './color/packs'
 import type { Rgb } from './color/srgb'
 
-/** `rush` has one look, `rush.split`, on the panel's third mood tile. */
-export type MoodId = 'sunset' | 'contour' | 'rush'
+/**
+ * `rush` has one look, `rush.split`, on the panel's third mood tile. `rush2` is Rush Part Two, an experiment with one
+ * look, `rush.point` (Toga, 2026-12-11).
+ */
+export type MoodId = 'sunset' | 'contour' | 'rush' | 'rush2'
 
 /**
  * In panel order. Each mood's first look is the one picking the mood switches to, and the picture on its Mood
@@ -22,7 +25,7 @@ export const RECIPE_IDS = [
  * Looks that render but aren't in the panel: the tool shows one only behind its URL switch (`sunrise=merged`,
  * `contour=merged`, `rush=split`).
  */
-export const HIDDEN_RECIPE_IDS = ['sunset.merged', 'contour.merged', 'rush.split'] as const
+export const HIDDEN_RECIPE_IDS = ['sunset.merged', 'contour.merged', 'rush.split', 'rush.point'] as const
 
 export type RecipeId = (typeof RECIPE_IDS)[number] | (typeof HIDDEN_RECIPE_IDS)[number]
 

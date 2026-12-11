@@ -158,7 +158,7 @@ describe('the color mix in the URL', () => {
 
 describe('the look in the URL', () => {
   it("is the mood's merged look at every seed, and the picture draws it", () => {
-    expect(MOOD_LOOKS).toEqual({ sunset: 'sunset.merged', contour: 'contour.merged', rush: 'rush.split' })
+    expect(MOOD_LOOKS).toEqual({ sunset: 'sunset.merged', contour: 'contour.merged', rush: 'rush.split', rush2: 'rush.point' })
     for (const mood of MOOD_IDS) {
       for (const seed of [SEED_MIN, 2, 3, 4, 5, 6, 7, 57, SEED_MAX]) {
         const state = parseQuery({ mood, seed: String(seed) })

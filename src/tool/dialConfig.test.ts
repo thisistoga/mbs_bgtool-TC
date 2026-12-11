@@ -48,11 +48,12 @@ describe('panel controls', () => {
     DialStore.unregisterPanel(id)
   })
 
-  it('offer Sunrise, Contour and Rush as the moods, with their code ids kept', () => {
+  it('offer Sunrise, Contour, Rush and the Rush Part Two experiment as the moods, with their code ids kept', () => {
     expect(MOOD_OPTIONS).toEqual([
       { value: 'sunset', label: 'Sunrise' },
       { value: 'contour', label: 'Contour' },
       { value: 'rush', label: 'Rush' },
+      { value: 'rush2', label: 'Rush Part Two' },
     ])
   })
 })
