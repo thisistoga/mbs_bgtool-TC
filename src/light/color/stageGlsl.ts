@@ -10,6 +10,13 @@ const LINE_LIGHTER = [0.04, 0.12] as const
 
 /** The light (cube root of luminance before the tone curve; shown, about Oklab L 0.065 to 0.125) over which the soft blend's color comes in from neutral. */
 const NEAR_BLACK = [0.045, 0.085] as const
+/**
+ * Rush's bright whites, held down a little (Toga, 2026-12-11: "for Rush, can we clamp the whites, the bright whites, a
+ * little bit? When using it with white type, it's not legible"). CLAMP_TOP is the brightest light Rush shows, as the
+ * cube root of luminance, and the light under CLAMP_FROM stays as it is. Rush only, and not in light mode (stage.ts).
+ */
+export const CLAMP_TOP = 0.86
+const CLAMP_FROM = 0.55
 
 /**
  * Oklab hue gap (degrees) over which two neighbours' colors at a pixel's light count as turned far apart, from none to
@@ -210,6 +217,20 @@ vec3 mixLightShades(vec3 c, float w[5], float yE, float near[5]) {
   return mix(c, outColor, uMixGround);
 }
 
+// Rush's brightest light held under white (uMixClamp: the design's peak light and the top, both as the cube root of
+// luminance; a top of 0 is off), so white type reads over it. The light over CLAMP_FROM moves down by how far the
+// peak is over the top, all of that at the peak, and thin lines brighter than the peak level off just over the top.
+uniform vec2 uMixClamp;
+float clampLight(float yE) {
+  float top = uMixClamp.y;
+  float l = pow(max(yE, 0.0), 1.0 / 3.0);
+  float peak = max(uMixClamp.x, ${(CLAMP_FROM + 0.25).toFixed(3)});
+  float held = l - max(peak - top, 0.0) * smoothstep(${CLAMP_FROM.toFixed(3)}, peak, l);
+  float knee = top - 0.03;
+  if (held > knee) held = knee + 0.06 * tanh((held - knee) / 0.06);
+  return held * held * held;
+}
+
 vec3 colorStage(vec2 uv, vec3 radiance) {
   vec3 rad = max(radiance, vec3(0.0));
   float y = dot(rad, LUMA);
@@ -221,6 +242,10 @@ vec3 colorStage(vec2 uv, vec3 radiance) {
   // With no white or light color on, the brightest light stays a light shade of the colors (stageNoWhite.ts).
   if (uMixNoWhite.x > 0.0) {
     yE = noWhiteLight(yE, noWhiteWhiteShare(fa, fb));
+    y = yE / uExposureScale;
+  }
+  if (uMixClamp.y > 0.0) {
+    yE = clampLight(yE);
     y = yE / uExposureScale;
   }
   // On a meeting line of two far hues, every color's share meets softly (meetColors5): in light enough for a white

@@ -552,6 +552,17 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   a guess that Saffron disallows, became "Blue & Steel".
   `scripts/light/combo-sheet.mjs` renders every combination in each
   mood.
+- Rush's bright whites are held down a little (Toga, 2026-12-11, with a
+  picture of the white headline over a white band: "for Rush, can we
+  clamp the whites, the bright whites, a little bit? When using it with
+  white type, it's not legible"). Rush's brightest light stops at a
+  light shade of its colors instead of white (`CLAMP_TOP`, 0.86 as the
+  cube root of luminance, in `src/light/color/stageGlsl.ts`; `uMixClamp`
+  in `src/light/color/stage.ts`): the bright half of the light moves
+  down, most at the top and none under the middle, and the thin bright
+  lines level off just over the top. In every pack, not in light mode,
+  and Sunrise and Contour draw as before.
+  `scripts/light/rush-type-sheet.mjs` renders Rush with the headline on.
 - The card over the circles is titled "Color mix", not "Combinations",
   and the row that shows the sliders reads "Adjust the color mix" (Toga,
   2026-12-11: "Change 'combinations' to 'color mix'"; the row's wording

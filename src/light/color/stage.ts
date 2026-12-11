@@ -14,11 +14,11 @@ import { getPack, hueOrder, isPackId, type ColorPack, type PackId } from './pack
 import { rampFor, rampSteps } from './ramps'
 import { bandShares, brightEndFirst, carriedShares, type CarryOrientation, type CarryWay } from './stageCarry'
 import { hexToLinear } from './srgb'
-import { COLOR_STAGE_GLSL } from './stageGlsl'
+import { CLAMP_TOP, COLOR_STAGE_GLSL } from './stageGlsl'
 import { lightCounts, lightGroundLevel, lightModeUniforms } from './stageLight'
 import { blurGrid, buildFields, COVERAGE_SPLIT, GRID_SHORT, gridSize, lightSlope, lookParts, makeNoise, mulberry32, VISIBLE, type StageField, type StageGrid } from './stageFields'
 import { assignFields, colorFields, coloredByParts, farPairs, guardedParts, KIND_DARK, KIND_PLAIN, KIND_TO_NEIGHBOR, lightPartHolds, neighbourPairs, softFields, solveWeights, stageColors, stageDimPaths, STAGE_SHARPNESS, type StageColor } from './stageSolve'
-import { noWhiteAmount, noWhiteRamp, noWhiteUniforms } from './stageNoWhite'
+import { designPeak, noWhiteAmount, noWhiteRamp, noWhiteUniforms } from './stageNoWhite'
 import { prepareSunsetSymbolStage } from './sunsetStage'
 
 /**
@@ -594,11 +594,13 @@ export function prepareColorStage(input: ColorStageInput): PreparedColorStage | 
   const noWhite = noWhiteAmount(pack, solved.colors, level)
   const peakSeen = anchor ? (anchor.design.grid.seen ?? anchor.design.grid.lightness) : (grid.seen ?? grid.lightness)
   const lightRangeGrid = anchor ? anchor.design.grid.lightness : grid.lightness
+  // Rush's bright whites are held down a little so white type reads over them (CLAMP_TOP); not in light mode.
+  const clamp = id.startsWith('rush.') && level <= 0 ? [designPeak(peakSeen), CLAMP_TOP] : [1, 0]
   const textures = { ...fieldTextures(input.gpu, grid, solved.values), uMixRamps: rampTexture(input.gpu, solved.colors, grid, solved, pack.id, noWhite) }
   return {
     chunk: COLOR_STAGE_GLSL,
     // The engine's glow reads the colors' dim paths with these, so a glow fades through the same colors as its light.
-    uniforms: { ...stageUniforms(solved), uMixBridgeSize: [grid.width, grid.height], ...glowDimUniforms(stageDimPaths(solved.colors)), ...lightModeUniforms(pack, level, solved.colors, lightRangeGrid), ...noWhiteUniforms(solved.colors, noWhite, peakSeen) },
+    uniforms: { ...stageUniforms(solved), uMixBridgeSize: [grid.width, grid.height], ...glowDimUniforms(stageDimPaths(solved.colors)), ...lightModeUniforms(pack, level, solved.colors, lightRangeGrid), ...noWhiteUniforms(solved.colors, noWhite, peakSeen), uMixClamp: clamp },
     textures,
     release() {
       for (const target of Object.values(textures)) input.gpu.release(target)
