@@ -30,6 +30,15 @@ const GLOW_OVER = 0.16
 const GLOW_SHARE = 0.88
 /** A blend between two colors is at most this wide (place units) to each side of their boundary, and at least this. */
 const BLEND_MOST = 0.17
+/** The streaks (Toga, 2026-12-11): how light the white ones are, how dark the dark ones, and how much of each shows at its core. */
+const STREAK_WHITE: Lab = [0.985, 0, 0]
+const STREAK_DARK_L = 0.15
+/** A dark streak is this far under the darkest color on (Oklab L), and fades out over colors this much lighter than it. */
+const STREAK_DARK_UNDER = 0.38
+/** With only light colors on (Yellow with Orange-red) the dark streak stays a deep shade of the color, not near-black. */
+const STREAK_DARK_UNDER_LIGHT = 0.26
+const STREAK_DARK_OVER: [number, number] = [0.05, 0.14]
+const STREAK_SHARE = 0.92
 const BLEND_LEAST = 0.04
 
 const labOf = (hex: string): Lab => linearToOklab(hexToLinear(hex)) as Lab
@@ -66,6 +75,11 @@ export interface RushPointTable {
   bounds: number[]
   halfWidths: number[]
   glow: Lab
+  /** What the white and the dark streaks go to. */
+  white: Lab
+  dark: Lab
+  /** The swatch lightness where a dark streak starts to fade out, and where it is gone. */
+  darkOver: [number, number]
 }
 
 /**
@@ -100,7 +114,18 @@ export function rushPointTable(pack: ColorPack, mix: ColorMix, ground: Lab | nul
     if (lab[0] > mid[lightest][0]) lightest = i
   })
   const glow = ground ?? (mid[lightest][0] >= PALE_TOP ? mid[lightest] : shade(hexes[lightest], pack.id, Math.min(0.95, mid[lightest][0] + GLOW_OVER)))
-  return { hexes, shares, mid, deep, pale, bounds, halfWidths, glow }
+  // The white streaks go to white (the ground in light mode). The dark ones go to a very deep shade of the darkest
+  // color that is on: navy under Meta Blue, near-black under Near-black, a deep red under Orange-red when nothing
+  // darker is on; in light mode, that color's own swatch.
+  let darkest = 0
+  swatch.forEach((lab, i) => {
+    if (lab[0] < swatch[darkest][0]) darkest = i
+  })
+  const darkestL = swatch[darkest][0]
+  const dark = ground ? swatch[darkest] : shade(hexes[darkest], pack.id, Math.min(darkestL, Math.max(STREAK_DARK_L, darkestL - (darkestL > 0.6 ? STREAK_DARK_UNDER_LIGHT : STREAK_DARK_UNDER))))
+  const from = mid[darkest][0]
+  const darkOver: [number, number] = [from + STREAK_DARK_OVER[0], from + STREAK_DARK_OVER[1]]
+  return { hexes, shares, mid, deep, pale, bounds, halfWidths, glow, white: ground ?? STREAK_WHITE, dark, darkOver }
 }
 
 export const RUSH_POINT_STAGE_GLSL = /* glsl */ `
@@ -112,6 +137,10 @@ uniform vec4 uRpBounds;
 uniform vec4 uRpHalfW;
 uniform vec3 uRpGlow;
 uniform float uRpGlowShare;
+uniform vec3 uRpWhite;
+uniform vec3 uRpDark;
+uniform vec2 uRpDarkOver;
+uniform float uRpStreakShare;
 
 float rpEase(float t) {
   t = clamp(t, 0.0, 1.0);
@@ -126,17 +155,32 @@ vec3 rpShade(int k, float tone) {
 vec3 colorStage(vec2 uv, vec3 radiance) {
   if (uRpCount <= 0) return radiance;
   float place = clamp(radiance.r, 0.0, 1.0);
-  float tone = clamp(radiance.g * 2.0 - 1.0, -1.0, 1.0);
+  // The tone comes as -2 to 2: to 1 either way it is the color's own shades, and past that a white or a dark streak.
+  float wide = clamp(radiance.g * 4.0 - 2.0, -2.0, 2.0);
+  float tone = clamp(wide, -1.0, 1.0);
   float glow = clamp(radiance.b, 0.0, 1.0);
 
   // Round the vanishing point the blends widen, so the colors meet there softly and not in sharp tips. Elsewhere a
   // blend is wider in the shadows and tighter in the light, so the edges change softness along their length.
-  vec4 hw = uRpHalfW * (1.0 + 4.0 * glow) * mix(1.7, 0.55, radiance.g);
+  vec4 hw = uRpHalfW * (1.0 + 4.0 * glow) * mix(1.7, 0.55, 0.5 + 0.5 * tone);
+  vec4 w = vec4(0.0);
+  if (uRpCount >= 2) w.x = rpEase((place - (uRpBounds.x - hw.x)) / max(2.0 * hw.x, 1e-4));
+  if (uRpCount >= 3) w.y = rpEase((place - (uRpBounds.y - hw.y)) / max(2.0 * hw.y, 1e-4));
+  if (uRpCount >= 4) w.z = rpEase((place - (uRpBounds.z - hw.z)) / max(2.0 * hw.z, 1e-4));
+  if (uRpCount >= 5) w.w = rpEase((place - (uRpBounds.w - hw.w)) / max(2.0 * hw.w, 1e-4));
   vec3 lab = rpShade(0, tone);
-  if (uRpCount >= 2) lab = mix(lab, rpShade(1, tone), rpEase((place - (uRpBounds.x - hw.x)) / max(2.0 * hw.x, 1e-4)));
-  if (uRpCount >= 3) lab = mix(lab, rpShade(2, tone), rpEase((place - (uRpBounds.y - hw.y)) / max(2.0 * hw.y, 1e-4)));
-  if (uRpCount >= 4) lab = mix(lab, rpShade(3, tone), rpEase((place - (uRpBounds.z - hw.z)) / max(2.0 * hw.z, 1e-4)));
-  if (uRpCount >= 5) lab = mix(lab, rpShade(4, tone), rpEase((place - (uRpBounds.w - hw.w)) / max(2.0 * hw.w, 1e-4)));
+  lab = mix(lab, rpShade(1, tone), w.x);
+  lab = mix(lab, rpShade(2, tone), w.y);
+  lab = mix(lab, rpShade(3, tone), w.z);
+  lab = mix(lab, rpShade(4, tone), w.w);
+  // How light the color here is at its swatch, whatever its tone.
+  float swatchL = mix(mix(mix(mix(uRpMid[0].x, uRpMid[1].x, w.x), uRpMid[2].x, w.y), uRpMid[3].x, w.z), uRpMid[4].x, w.w);
+
+  // The white streaks show over every color. The dark ones show over the darker colors that are on and fade out
+  // where they cross a light one, since a light color mixed toward a dark one goes grey or brown.
+  lab = mix(lab, uRpWhite, uRpStreakShare * rpEase(wide - 1.0));
+  float overDark = 1.0 - smoothstep(uRpDarkOver.x, uRpDarkOver.y, swatchL);
+  lab = mix(lab, uRpDark, uRpStreakShare * overDark * rpEase(-wide - 1.0));
   lab = mix(lab, uRpGlow, uRpGlowShare * glow);
 
   // A fine dither, so the long soft blends don't band.
@@ -174,6 +218,10 @@ export function prepareRushPointStage(
     uRpHalfW: [0, 1, 2, 3].map((i) => table.halfWidths[i] ?? 0.05),
     uRpGlow: table.glow,
     uRpGlowShare: GLOW_SHARE,
+    uRpWhite: table.white,
+    uRpDark: table.dark,
+    uRpDarkOver: table.darkOver,
+    uRpStreakShare: STREAK_SHARE,
   }
   return {
     prepared: { chunk: RUSH_POINT_STAGE_GLSL, uniforms, textures: {}, release() {} },

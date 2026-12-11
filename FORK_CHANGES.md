@@ -232,10 +232,12 @@ are as in `72fea63`, apart from change 9.
 - **What the user sees.** A fourth Mood tile. The picture is soft patches of the
   pack's colors smeared toward one vanishing point, with tapered ends. Each
   color covers its slider share of the frame, and neighbours blend straight
-  into each other. Rush is unchanged.
+  into each other. One or two white streaks and one or two dark streaks run
+  along the rays, placed by the seed. Rush is unchanged.
 - **Why.** Toga, 2026-12-11: "for experimentation purposes, can you please
   create another mood called 'Rush Part Two'?"; then, with a reference photo,
-  "not quite. can we try and get it closer to this?".
+  "not quite. can we try and get it closer to this?"; then "Can you add a
+  streak or two of white and dark streaks to the rush pt2".
 - **Files.**
   - New: `src/light/recipes/rush/point.ts` (the recipe `rush.point`),
     `src/light/color/rushPointStage.ts` (its colors),
@@ -250,8 +252,8 @@ are as in `72fea63`, apart from change 9.
     `sunset.merged`), `src/tool/state.ts`, `src/tool/dialConfig.ts`,
     `src/tool/controls.ts`, `src/tool/motion.ts`, `src/mcp/describe.ts`,
     `src/mcp/links.ts`, `scripts/light/panel-pictures.mjs`.
-  - Commits `e94249d` (first version) and `1c2e08b` (second version) are this
-    change alone.
+  - Commits `e94249d` (first version), `1c2e08b` (second version) and the one
+    titled "Rush Part Two: add white and dark streaks" are this change alone.
 - **Touches Eric's picture code.** It adds a mood and does not change what the
   other three draw.
 - **Departs from an owner rule.** Yes. The owner's panel has three moods
@@ -290,7 +292,9 @@ Toga's fork.
 - Change 10 is self-contained: two new source files, a test, a picture, and one
   new case in each shared file listed.
 - After taking any of them, run `npm test` and `npm run lint`. On Toga's side
-  all 791 tests passed and lint reported no errors at the time of writing.
+  all 793 tests passed at the time of writing. `npm run lint` reports 2 errors,
+  both in `prototypes/` files that are the same as in `72fea63`, and none in
+  `src/` or `scripts/`.
 
 ## Keeping this file current
 

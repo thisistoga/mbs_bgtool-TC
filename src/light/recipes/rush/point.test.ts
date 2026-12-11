@@ -3,7 +3,7 @@ import { defaultMix } from '../../color/mix'
 import { getPack, PACKS } from '../../color/packs'
 import { fanOrder, PALE_TOP, rushPointTable } from '../../color/rushPointStage'
 import { isSaffronAllowed } from '../../color/saffron'
-import { composePoint, fanField, FAN_STEPS, pointLayout } from './point'
+import { composePoint, fanField, FAN_STEPS, MAX_STREAKS, pointLayout, streaks } from './point'
 
 const FORMATS = [16 / 9, 9 / 16, 1, 4 / 5]
 
@@ -80,6 +80,33 @@ describe('Rush Part Two', () => {
       const table = rushPointTable(pack, defaultMix(pack), null)
       table.pale.forEach((lab, i) => expect(lab[0]).toBeLessThanOrEqual(Math.max(PALE_TOP, table.mid[i][0]) + 1e-6))
       table.deep.forEach((lab, i) => expect(lab[0]).toBeLessThanOrEqual(table.mid[i][0]))
+    }
+  })
+
+  it('gives every seed one or two white streaks and one or two dark ones, apart and off the frame edges', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const list = streaks(seed)
+      expect(list).toHaveLength(MAX_STREAKS * 4)
+      const rows = Array.from({ length: MAX_STREAKS }, (_, i) => list.slice(4 * i, 4 * i + 4))
+      const white = rows.filter((row) => row[2] > 0).length
+      const dark = rows.filter((row) => row[2] < 0).length
+      expect(white === 1 || white === 2).toBe(true)
+      expect(dark === 1 || dark === 2).toBe(true)
+      rows.forEach(([at, width], i) => {
+        expect(at).toBeGreaterThan(0.1)
+        expect(at).toBeLessThan(0.9)
+        expect(width).toBeGreaterThan(0)
+        if (i > 0) expect(at - rows[i - 1][0]).toBeGreaterThan(0.05)
+      })
+    }
+  })
+
+  it('draws the dark streaks darker than every color that is on, and the white ones white', () => {
+    for (const pack of PACKS) {
+      const table = rushPointTable(pack, defaultMix(pack), null)
+      expect(table.white[0]).toBeGreaterThan(0.97)
+      table.mid.forEach((lab) => expect(table.dark[0]).toBeLessThanOrEqual(lab[0] + 1e-6))
+      expect(table.darkOver[1]).toBeGreaterThan(table.darkOver[0])
     }
   })
 })

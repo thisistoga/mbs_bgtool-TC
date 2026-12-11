@@ -609,6 +609,24 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
     tapered ends. With the point inside the frame a soft glow in a
     light shade of the lightest color covers the place where the rays
     meet; this view is busier and less like the photo.
+  - One or two white streaks and one or two dark streaks run along
+    the rays (Toga, 2026-12-11: "Can you add a streak or two of white
+    and dark streaks to the rush pt2"). The seed sets how many and
+    where, so "Randomized Position" moves them, and the pack and the
+    sliders don't. Each has a thin core and a faint wider edge, is
+    strongest for part of its length, and fades toward the point. A
+    white streak goes to white over every color. A dark streak goes to
+    a very deep shade of the darkest color that is on (navy under Meta
+    Blue, near-black under Near-black or Plum) and fades out where it
+    crosses a color much lighter than that one, since Yellow or
+    Orange-red mixed toward navy goes grey or brown. With only light
+    colors on (Yellow with Orange-red) it is a deep red, not black.
+    The streaks' area is taken from the colors under them, so shares
+    are off by a little. A white streak that crosses the sample
+    headline makes those letters hard to read. With the point dragged
+    into the frame each streak keeps to one side of the line (`streaks`
+    in `src/light/recipes/rush/point.ts`; `uRpWhite`, `uRpDark` in
+    `src/light/color/rushPointStage.ts`).
   - The photo's grain is the Grain filter in step 3; it is not drawn
     into the mood.
   - Changing the pack keeps the point and the patches; the sliders
