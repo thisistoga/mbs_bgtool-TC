@@ -15,7 +15,7 @@ export function Refine({ children }: { children: ReactNode }) {
   return (
     <div className="tool-refine">
       <button type="button" className="tool-refine-toggle" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen((before) => !before)}>
-        Adjust the combination
+        Adjust the color mix
         <svg className="tool-step-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d={CHEVRON} />
         </svg>

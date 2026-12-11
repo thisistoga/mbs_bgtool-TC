@@ -123,7 +123,7 @@ export function PairPicker({ pack: packId, mix, onChange }: { pack: PackId; mix:
   const options = optionNames(packId).map((name) => ({ value: name, label: name }))
   return (
     <TilePicker
-      label="Combinations"
+      label="Color mix"
       path={PAIR_PATH}
       kind="dot"
       columns={3}

@@ -552,6 +552,11 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   a guess that Saffron disallows, became "Blue & Steel".
   `scripts/light/combo-sheet.mjs` renders every combination in each
   mood.
+- The card over the circles is titled "Color mix", not "Combinations",
+  and the row that shows the sliders reads "Adjust the color mix" (Toga,
+  2026-12-11: "Change 'combinations' to 'color mix'"; the row's wording
+  was changed to match and Toga did not ask for it). Notes here and the
+  code still say combination and pair.
 - Elemental has a fourth combination, "Sand & Blue" (Toga, 2026-12-11:
   "To the elemental palette, can we add sand to blue, as a color
   combination as well?"). Sand is the pack's Tan. It sets Tan 50 and

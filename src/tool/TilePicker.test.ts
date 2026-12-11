@@ -47,12 +47,12 @@ describe('panel tiles', () => {
     }
   })
 
-  it('give the Colors card an info icon at the end of the Combination title row, a button named About colors and described by its tip, and no title over the packs', () => {
+  it('give the Colors card an info icon at the end of the Color mix title row, a button named About colors and described by its tip, and no title over the packs', () => {
     const packs = renderToStaticMarkup(createElement(PackPicker, { value: 'bold', onChange: () => {} }))
     expect(packs).not.toContain('tool-tiles-head')
     expect(packs).toContain('role="radiogroup" aria-label="Colors"')
     const html = renderToStaticMarkup(createElement(PairPicker, { pack: 'bold', mix: defaultMix(getPack('bold')), onChange: () => {} }))
-    expect(html).toMatch(/<div class="tool-tiles-head"><span class="dialkit-select-label" aria-hidden="true">Combinations<\/span><button type="button" class="tool-info" aria-label="About colors" aria-describedby="[^"]+-text">/)
+    expect(html).toMatch(/<div class="tool-tiles-head"><span class="dialkit-select-label" aria-hidden="true">Color mix<\/span><button type="button" class="tool-info" aria-label="About colors" aria-describedby="[^"]+-text">/)
     expect(renderToStaticMarkup(createElement(FilterPicker, { value: 'none', onChange: () => {} }))).not.toContain('tool-info')
   })
 
