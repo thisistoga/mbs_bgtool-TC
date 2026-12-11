@@ -10,21 +10,6 @@ const LINE_LIGHTER = [0.04, 0.12] as const
 
 /** The light (cube root of luminance before the tone curve; shown, about Oklab L 0.065 to 0.125) over which the soft blend's color comes in from neutral. */
 const NEAR_BLACK = [0.045, 0.085] as const
-/**
- * Softer shadows in pictures with one or two colors on (Toga, 2026-12-10: "please soften the shadow effect, its really
- * muddying the colors", then of Yellow with Orange-red going olive and maroon: "look at how muddy this is"). A color
- * below its own swatch's light (cube root of luminance) rises toward SOFTEN_FLOOR of it, so its shadow is a deeper
- * shade that still reads as the color: Yellow's a gold, not olive or brown. The rise fades out over SOFTEN_FROM toward
- * black, so near-black stays as it is. Sunrise only (stage.ts).
- */
-export const SOFTEN_FLOOR = 0.8
-/**
- * The Bold pack in Sunrise, with any number of colors on (Toga, 2026-12-11: "what if we removed 90% of the shadowing
- * when it comes to using the bold palette? I would want the yellow and the orange to be more true to the hex value"):
- * a color below its own swatch's light rises SOFTEN_BOLD of the way to the swatch's light itself.
- */
-export const SOFTEN_BOLD = 0.9
-const SOFTEN_FROM = [0.06, 0.4] as const
 
 /**
  * Oklab hue gap (degrees) over which two neighbours' colors at a pixel's light count as turned far apart, from none to
@@ -225,19 +210,6 @@ vec3 mixLightShades(vec3 c, float w[5], float yE, float near[5]) {
   return mix(c, outColor, uMixGround);
 }
 
-// Softer shadows (stage.ts): the light color k is drawn at, raised by uMixSoften of the way toward uMixSoftenFloor of
-// its own swatch's light (uMixField z is the swatch's luminance). Black stays black, and light over the floor stays as
-// it is.
-uniform float uMixSoften;
-uniform float uMixSoftenFloor;
-// The color with no shadow at all (Bold's Yellow in Sunrise), or -1: it is never drawn under its swatch's light.
-uniform float uMixSoftenFull;
-float softenLight(float l, int k) {
-  if (uMixSoftenFull >= 0.0 && k == int(uMixSoftenFull + 0.5)) return max(l, pow(max(uMixField[k].z, 0.0), 1.0 / 3.0));
-  float floorL = uMixSoftenFloor * pow(max(uMixField[k].z, 0.0), 1.0 / 3.0);
-  return l + uMixSoften * max(floorL - l, 0.0) * smoothstep(${SOFTEN_FROM[0].toFixed(3)}, ${SOFTEN_FROM[1].toFixed(3)}, l);
-}
-
 vec3 colorStage(vec2 uv, vec3 radiance) {
   vec3 rad = max(radiance, vec3(0.0));
   float y = dot(rad, LUMA);
@@ -315,9 +287,7 @@ vec3 colorStage(vec2 uv, vec3 radiance) {
     own[k] = vec3(1.0);
     hs[k] = vec2(0.0);
     if (k >= uMixCount) continue;
-    // A color shows the shade of its raised light (softenLight), so its shadow keeps its color.
-    float Lk = uMixSoften > 0.0 ? softenLight(L, k) : L;
-    own[k] = mixColorAt(k, Lk, yE * (Lk * Lk * Lk) / max(L * L * L, 1e-8), near[k]);
+    own[k] = mixColorAt(k, L, yE, near[k]);
     hs[k] = mixHueSat(own[k]);
   }
   for (int k = 0; k < 5; k++) {
@@ -438,17 +408,6 @@ vec3 colorStage(vec2 uv, vec3 radiance) {
     float w[5];
     for (int k = 0; k < 5; k++) w[k] = k < uMixCount ? qk[k] / max(s2, 1e-6) : 0.0;
     return mixLightShades(drawn * uExposureScale, w, yE, near) / uExposureScale;
-  }
-  // Softer shadows: the luminance rises to each color's raised light, by the color's share of the pixel.
-  if (uMixSoften > 0.0) {
-    float l = pow(max(yE, 0.0), 1.0 / 3.0);
-    float raised = 0.0;
-    for (int k = 0; k < 5; k++) {
-      if (k >= uMixCount) continue;
-      float lk = softenLight(l, k);
-      raised += qk[k] * lk * lk * lk;
-    }
-    y *= raised / max(s2, 1e-6) / max(yE, 1e-8);
   }
   // The design's luminance, whatever the colors and the mix, so the light and dark layout never moves; only a meeting
   // line's light rises (in light) or dims (in dim light).

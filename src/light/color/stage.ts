@@ -14,7 +14,7 @@ import { getPack, hueOrder, isPackId, type ColorPack, type PackId } from './pack
 import { rampFor, rampSteps } from './ramps'
 import { bandShares, brightEndFirst, carriedShares, type CarryOrientation, type CarryWay } from './stageCarry'
 import { hexToLinear } from './srgb'
-import { COLOR_STAGE_GLSL, SOFTEN_BOLD, SOFTEN_FLOOR } from './stageGlsl'
+import { COLOR_STAGE_GLSL } from './stageGlsl'
 import { lightCounts, lightGroundLevel, lightModeUniforms } from './stageLight'
 import { blurGrid, buildFields, COVERAGE_SPLIT, GRID_SHORT, gridSize, lightSlope, lookParts, makeNoise, mulberry32, VISIBLE, type StageField, type StageGrid } from './stageFields'
 import { assignFields, colorFields, coloredByParts, farPairs, guardedParts, KIND_DARK, KIND_PLAIN, KIND_TO_NEIGHBOR, lightPartHolds, neighbourPairs, softFields, solveWeights, stageColors, stageDimPaths, STAGE_SHARPNESS, type StageColor } from './stageSolve'
@@ -587,22 +587,11 @@ export function prepareColorStage(input: ColorStageInput): PreparedColorStage | 
   const noWhite = noWhiteAmount(pack, solved.colors, level)
   const peakSeen = anchor ? (anchor.design.grid.seen ?? anchor.design.grid.lightness) : (grid.seen ?? grid.lightness)
   const lightRangeGrid = anchor ? anchor.design.grid.lightness : grid.lightness
-  // Softer shadows with one or two colors on (softenLight in stageGlsl.ts), in Sunrise only (Toga, 2026-12-10: "we're
-  // focusing on Sunrise right now"). In Contour the rise turned the faint haze inside a rim into a blot of color. Not
-  // in light mode.
-  // Bold in Sunrise loses most of its shadow whatever the number of colors (SOFTEN_BOLD).
-  const sunrise = level <= 0 && id.startsWith('sunset.')
-  const boldSoften = sunrise && pack.id === 'bold'
-  const soften = boldSoften ? SOFTEN_BOLD : sunrise && solved.colors.length <= 2 ? 1 : 0
-  const softenFloor = boldSoften ? 1 : SOFTEN_FLOOR
-  // Bold's Yellow has no shadow at all in Sunrise (Toga, 2026-12-11: "whenever yellow is present in bold, it gets no
-  // shadow at all, so it's pure hex").
-  const softenFull = boldSoften ? solved.colors.findIndex((c) => c.hex.toLowerCase() === '#ffd61e') : -1
   const textures = { ...fieldTextures(input.gpu, grid, solved.values), uMixRamps: rampTexture(input.gpu, solved.colors, grid, solved, pack.id, noWhite) }
   return {
     chunk: COLOR_STAGE_GLSL,
     // The engine's glow reads the colors' dim paths with these, so a glow fades through the same colors as its light.
-    uniforms: { ...stageUniforms(solved), uMixBridgeSize: [grid.width, grid.height], ...glowDimUniforms(stageDimPaths(solved.colors)), ...lightModeUniforms(pack, level, solved.colors, lightRangeGrid), ...noWhiteUniforms(solved.colors, noWhite, peakSeen), uMixSoften: soften, uMixSoftenFloor: softenFloor, uMixSoftenFull: softenFull },
+    uniforms: { ...stageUniforms(solved), uMixBridgeSize: [grid.width, grid.height], ...glowDimUniforms(stageDimPaths(solved.colors)), ...lightModeUniforms(pack, level, solved.colors, lightRangeGrid), ...noWhiteUniforms(solved.colors, noWhite, peakSeen) },
     textures,
     release() {
       for (const target of Object.values(textures)) input.gpu.release(target)
