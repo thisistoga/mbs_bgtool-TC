@@ -488,7 +488,14 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   while every color is on, and nothing is ringed otherwise. There is no
   new link parameter: a link keeps a pair as its `mix=`. Bold's pairs are
   the three Toga named (teal is the pack's Cyan): Meta Blue 60 with Cyan
-  40, Yellow 50 with Orange-red 50, Meta Blue 60 with Yellow 40. The
+  40, Yellow 50 with Orange-red 50, Meta Blue 60 with Yellow 40. Bold
+  has a fourth option of three colors, "Blue, Cyan & Yellow" (Toga,
+  2026-12-10: "Add this combination to the bold color pack: blue, teal,
+  yellow", "a three-way circle"), at Meta Blue 50, Cyan 25 and Yellow 25,
+  a guess. A circle of three or more colors is cut into equal wedges
+  from its center, the first at the top (`circleFill`), so "All colors"
+  in Primary and Atmospheric is wedges too; two colors stay halves side
+  by side. The
   other packs' pairs and every percent are first guesses that Toga has
   not reviewed. In light mode a pair with White or Ice still sets the
   panel's mix, but the picture leaves the ground out and brings another
