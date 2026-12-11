@@ -17,7 +17,13 @@ const NEAR_BLACK = [0.045, 0.085] as const
  * shade that still reads as the color: Yellow's a gold, not olive or brown. The rise fades out over SOFTEN_FROM toward
  * black, so near-black stays as it is. Sunrise only (stage.ts).
  */
-const SOFTEN_FLOOR = 0.8
+export const SOFTEN_FLOOR = 0.8
+/**
+ * The Bold pack in Sunrise, with any number of colors on (Toga, 2026-12-11: "what if we removed 90% of the shadowing
+ * when it comes to using the bold palette? I would want the yellow and the orange to be more true to the hex value"):
+ * a color below its own swatch's light rises SOFTEN_BOLD of the way to the swatch's light itself.
+ */
+export const SOFTEN_BOLD = 0.9
 const SOFTEN_FROM = [0.06, 0.4] as const
 
 /**
@@ -219,11 +225,13 @@ vec3 mixLightShades(vec3 c, float w[5], float yE, float near[5]) {
   return mix(c, outColor, uMixGround);
 }
 
-// Softer shadows (uMixSoften, stage.ts): the light color k is drawn at, raised toward SOFTEN_FLOOR of its own swatch's
-// light (uMixField z is the swatch's luminance). Black stays black, and light over the floor stays as it is.
+// Softer shadows (stage.ts): the light color k is drawn at, raised by uMixSoften of the way toward uMixSoftenFloor of
+// its own swatch's light (uMixField z is the swatch's luminance). Black stays black, and light over the floor stays as
+// it is.
 uniform float uMixSoften;
+uniform float uMixSoftenFloor;
 float softenLight(float l, int k) {
-  float floorL = ${SOFTEN_FLOOR.toFixed(3)} * pow(max(uMixField[k].z, 0.0), 1.0 / 3.0);
+  float floorL = uMixSoftenFloor * pow(max(uMixField[k].z, 0.0), 1.0 / 3.0);
   return l + uMixSoften * max(floorL - l, 0.0) * smoothstep(${SOFTEN_FROM[0].toFixed(3)}, ${SOFTEN_FROM[1].toFixed(3)}, l);
 }
 

@@ -582,6 +582,18 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   the same day raised all dim light by a fixed curve and left Yellow
   olive. In Toga's version this is an exception to the design's light and
   dark layout staying the same in every mix.
+- Bold in Sunrise has most of its shadow taken out, with any number of
+  colors on (Toga, 2026-12-11: "what if we removed 90% of the shadowing
+  when it comes to using the bold palette? I would want the yellow and
+  the orange to be more true to the hex value and not be so muddied up",
+  "just on the bold palette colors", "we're specifically talking about
+  Sunrise"). A Bold color below its own swatch's light rises 90% of the
+  way to the swatch's light itself, so Yellow and Orange-red draw near
+  their hexes where they were gold and deep red. The rise still fades
+  out toward black, so the darkest ground keeps some dark. The other
+  packs, Contour and Rush draw as before (`SOFTEN_BOLD` in
+  `src/light/color/stageGlsl.ts`, `uMixSoftenFloor` in
+  `src/light/color/stage.ts`).
 - The color sliders sit under a row named "Refine" that shows and hides
   them (Toga, 2026-12-10: "make a show/hide for the sliders and call it
   'refine' for now"). They are hidden when the page loads, and the row

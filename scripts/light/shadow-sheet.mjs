@@ -25,6 +25,10 @@ const VIEWS = [
   ['Contour, Yellow & Orange, seed 27', 'mood=contour&look=merged&pack=bold&mix=yellow:50,orange-red:50&seed=27'],
   ['Contour, Blue & Cyan, seed 8', 'mood=contour&look=merged&pack=bold&mix=meta-blue:60,cyan:40&seed=8'],
   ['Rush, Yellow & Orange, seed 1', 'mood=rush&look=merged&pack=bold&mix=yellow:50,orange-red:50&seed=1'],
+  ['Bold, all four, seed 1', 'mood=sunset&look=merged&pack=bold&mix=meta-blue:55,cyan:15,yellow:15,orange-red:15&seed=1'],
+  ['Blue, Cyan & Yellow, dragged right', `mood=sunset&look=merged&pack=bold&mix=meta-blue:50,cyan:25,yellow:25&seed=1&${DRAG}`],
+  ['Blue & Yellow, seed 11', 'mood=sunset&look=merged&pack=bold&mix=meta-blue:60,yellow:40&seed=11'],
+  ['Orange-red alone, seed 4', 'mood=sunset&look=merged&pack=bold&mix=orange-red:100&seed=4'],
 ]
 
 if (args.sheet) {
