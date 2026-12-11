@@ -3,9 +3,10 @@ import path from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import type { MoodId } from '@/light'
+import { getPack, type MoodId } from '@/light'
+import { defaultMix } from '@/light/color/mix'
 import { CHOICE_PATH, MOOD_CHOICES, type MoodChoice } from './moodChoices'
-import { ChoicePicker, FilterPicker, PackPicker } from './panelPickers'
+import { ChoicePicker, FilterPicker, PackPicker, PairPicker } from './panelPickers'
 import { choicePicture, moodPicture } from './panelPictures'
 import { MOOD_IDS } from './state'
 import { optionForKey } from './TilePicker'
@@ -46,9 +47,12 @@ describe('panel tiles', () => {
     }
   })
 
-  it('give the Colors card an info icon at the end of its title row, a button named About colors and described by its tip', () => {
-    const html = renderToStaticMarkup(createElement(PackPicker, { value: 'bold', onChange: () => {} }))
-    expect(html).toMatch(/<div class="tool-tiles-head"><span class="dialkit-select-label" aria-hidden="true">Colors<\/span><button type="button" class="tool-info" aria-label="About colors" aria-describedby="[^"]+-text">/)
+  it('give the Colors card an info icon at the end of the Combination title row, a button named About colors and described by its tip, and no title over the packs', () => {
+    const packs = renderToStaticMarkup(createElement(PackPicker, { value: 'bold', onChange: () => {} }))
+    expect(packs).not.toContain('tool-tiles-head')
+    expect(packs).toContain('role="radiogroup" aria-label="Colors"')
+    const html = renderToStaticMarkup(createElement(PairPicker, { pack: 'bold', mix: defaultMix(getPack('bold')), onChange: () => {} }))
+    expect(html).toMatch(/<div class="tool-tiles-head"><span class="dialkit-select-label" aria-hidden="true">Combination<\/span><button type="button" class="tool-info" aria-label="About colors" aria-describedby="[^"]+-text">/)
     expect(renderToStaticMarkup(createElement(FilterPicker, { value: 'none', onChange: () => {} }))).not.toContain('tool-info')
   })
 

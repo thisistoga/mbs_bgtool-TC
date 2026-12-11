@@ -471,7 +471,10 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   pack's name is at the left of its strip, the names in one column, and
   the strip has round ends (Toga, 2026-12-10, with a sketch of names
   beside pill-shaped bars: "Lets arrange the main color choices like this
-  to save space"); before that the names were under the strips. The combinations
+  to save space"); before that the names were under the strips. No
+  title shows over the pack strips (Toga, 2026-12-10: "remove the label
+  'colors'"), and the card's info icon, which sat at the right of that
+  title (owner, 2026-11-12), is at the right of "Combination". The combinations
   were stacked too until the circles took three to a row. In Toga's
   version this replaces the pack strips' two rows of two (owner,
   2026-11-13). A version with the combinations' names beside their strips
