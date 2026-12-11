@@ -620,6 +620,15 @@ export function bandShares(grid: StageGrid, colors: readonly StageColor[], place
     return take
   })
   groundWidths[0] += left
+  // With exactly two colors on, the dim ground by the light stays with the color at the drag's start, in its own
+  // darker shades (Tan's brown, down to black), so the picture is two zones, one per color, and not far color, start
+  // color, far color (Toga, 2026-12-10: "the shadow shouldn't be a different hue. We shouldn't be creating green,
+  // sand, green. It should just be creating sand, green"). A start color with no hue (White, Ice) would only grey
+  // there, so its ground keeps the far color.
+  if (K === 2 && colors[order[0]].chroma >= 0.04) {
+    groundWidths[0] = 0
+    groundWidths[1] = 1
+  }
   const groundOf = colors.map(() => new Float32Array(n))
   for (let i = 0; i < n; i++) {
     let before = 1

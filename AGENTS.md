@@ -523,6 +523,28 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   and spacing. The panel is taller than before and scrolls in a short
   window; the rules that made it smaller in a short window no longer
   change the spacing.
+- Sunrise with exactly two colors on is two zones, one per color (Toga,
+  2026-12-10: "the shadow shouldn't be a different hue. We shouldn't be
+  creating green, sand, green. It should just be creating sand, green",
+  with a picture of Tan over a brown and black ground). The dim ground
+  by the light stays with the color at the drag's start, in its own
+  darker shades down to black (brown under Tan, deep red under
+  Orange-red, navy under Meta Blue), where before it went to the far
+  color (dark green under Tan with Lime). In Toga's version this
+  replaces, for two colors, the rule that a start color's deep shade
+  never fills the dim ground by the light. A start color with no hue
+  (White, Ice) would only go grey there, so its ground keeps the far
+  color. Three or more colors, Contour and Rush draw as before
+  (`bandShares` in `src/light/color/stageCarry.ts`;
+  `scripts/light/two-color-sheet.mjs` renders the before-and-after
+  sheet).
+- Each color slider has a switch at its right that turns the color off
+  and on (Toga, 2026-12-10: "next to each color in the adjust
+  combination section, I'd like to be able to quickly turn a color on
+  and off"). Off is 0%; on brings back the share the color had when it
+  was switched off, or its share in the default mix. A switch can't turn
+  a color off while only two are on, and in light mode White's or Ice's
+  switch is locked like its row (`src/tool/MixControl.tsx`).
 - The color sliders sit under a row named "Refine" that shows and hides
   them (Toga, 2026-12-10: "make a show/hide for the sliders and call it
   'refine' for now"). They are hidden when the page loads, and the row

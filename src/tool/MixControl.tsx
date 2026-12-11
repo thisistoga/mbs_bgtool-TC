@@ -1,7 +1,7 @@
 import { Slider } from 'dialkit'
 import { useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react'
 import type { ColorPack } from '@/light'
-import { isColorOn, linkMix, MIX_STEP, mixPercents, setStep, stepForKey, stepRange, type ColorMix } from '@/light/color/mix'
+import { canTurnOff, defaultMix, isColorOn, linkMix, MIX_STEP, mixPercents, setStep, stepForKey, stepRange, type ColorMix } from '@/light/color/mix'
 import { hueOrder } from '@/light/color/packs'
 
 /** A run of changes to one color: the mix it started from and the last mix it set. */
@@ -42,7 +42,10 @@ interface MixControlProps {
  * multiple of 5 and they always add up to 100 (runStep). An old link's mix may sit between steps until a slider moves.
  * 0% is off; at least two colors stay on, so the last two stop a step or more above it. The `disabled` color's row
  * stays in its place, greyed out, and takes no drags, clicks or keys, so the rows don't move when light mode turns on;
- * its share stays as it is (0% in light mode).
+ * its share stays as it is (0% in light mode). At the right of each row a switch turns the color off and on (Toga,
+ * 2026-12-10: "next to each color in the adjust combination section, I'd like to be able to quickly turn a color on and
+ * off"): off is 0%, on brings back the share it had when it was switched off, or the default mix's. The switch can't
+ * turn a color off while only two are on.
  */
 export function MixControl({ pack, mix, onChange, onDragging, disabled }: MixControlProps) {
   const rowsRef = useRef<HTMLDivElement>(null)
@@ -56,6 +59,20 @@ export function MixControl({ pack, mix, onChange, onDragging, disabled }: MixCon
     if (index === disabled) return
     const { mix: next, run } = runStep(pack, runRef.current, mix, index, value)
     runRef.current = run
+    if (!sameMix(next, mix)) onChange(next)
+  }
+
+  /** The share each color had when its switch turned it off, by pack and color. */
+  const sharesRef = useRef<Record<string, number>>({})
+
+  function toggle(index: number) {
+    if (index === disabled) return
+    const on = isColorOn(mix, index)
+    if (on && !canTurnOff(mix, index)) return
+    const key = `${pack.id}:${index}`
+    if (on) sharesRef.current[key] = mix.shares[index]
+    const next = linkMix(pack, setStep(pack, mix, index, on ? 0 : (sharesRef.current[key] ?? defaultMix(pack).shares[index])))
+    runRef.current = null
     if (!sameMix(next, mix)) onChange(next)
   }
 
@@ -96,20 +113,28 @@ export function MixControl({ pack, mix, onChange, onDragging, disabled }: MixCon
     <div ref={rowsRef} className="tool-mix">
       {order.map((index) => {
         const color = pack.colors[index]
+        const on = isColorOn(mix, index)
         return (
-          <div
-            key={color.hex}
-            className="tool-mix-row"
-            style={{ '--mix-color': color.hex } as CSSProperties}
-            data-off={isColorOn(mix, index) ? undefined : ''}
-            data-disabled={index === disabled ? '' : undefined}
-            onKeyDown={(event) => handleKey(event, index)}
-            onPointerDown={() => dragging(true)}
-            onPointerUp={() => dragging(false)}
-            onPointerCancel={() => dragging(false)}
-            onLostPointerCapture={() => dragging(false)}
-          >
-            <Slider label={color.name} value={percents[index]} min={0} max={100} step={step} onChange={(value) => setColor(index, value / 100)} />
+          <div key={color.hex} className="tool-mix-row" style={{ '--mix-color': color.hex } as CSSProperties} data-off={on ? undefined : ''} data-disabled={index === disabled ? '' : undefined}>
+            <div
+              className="tool-mix-slider"
+              onKeyDown={(event) => handleKey(event, index)}
+              onPointerDown={() => dragging(true)}
+              onPointerUp={() => dragging(false)}
+              onPointerCancel={() => dragging(false)}
+              onLostPointerCapture={() => dragging(false)}
+            >
+              <Slider label={color.name} value={percents[index]} min={0} max={100} step={step} onChange={(value) => setColor(index, value / 100)} />
+            </div>
+            <button
+              type="button"
+              className="tool-mix-switch"
+              role="switch"
+              aria-checked={on}
+              aria-label={color.name}
+              disabled={index === disabled || (on && !canTurnOff(mix, index))}
+              onClick={() => toggle(index)}
+            />
           </div>
         )
       })}
