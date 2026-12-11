@@ -197,7 +197,7 @@ async function pressAndMeasure(page, [kind, value]) {
   if (kind === 'shuffle') {
     const current = Number(new URL(page.url()).searchParams.get('seed'))
     await page.evaluate((next) => void (window.__nextRandom = next), randomFor(current, value))
-    await page.getByRole('button', { name: 'Shuffle' }).focus()
+    await page.getByRole('button', { name: 'Randomized Position' }).focus()
   } else {
     await page.locator('.tool-panel [data-dial-path="mood"]').first().focus()
   }

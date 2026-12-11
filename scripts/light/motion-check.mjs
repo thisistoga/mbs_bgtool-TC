@@ -613,7 +613,7 @@ try {
 
   await putPlayhead(2)
   const seedBefore = (await query()).seed
-  await page.getByRole('button', { name: 'Shuffle', exact: true }).click()
+  await page.getByRole('button', { name: 'Randomized Position', exact: true }).click()
   await sleep(600)
   const shuffled = await query()
   check(

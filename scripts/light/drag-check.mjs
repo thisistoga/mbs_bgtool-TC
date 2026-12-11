@@ -228,7 +228,7 @@ try {
       // the new look's light can come near its start and goes otherwise (keepsLine), and it never moves.
       q = await query()
       const lineKept = `${q.from} ${q.to}`
-      await page.getByRole('button', { name: 'Shuffle' }).click()
+      await page.getByRole('button', { name: 'Randomized Position' }).click()
       q = await waitForQuery((x) => x.seed !== String(seed))
       const lineNow = q.from ? `${q.from} ${q.to}` : null
       check(
