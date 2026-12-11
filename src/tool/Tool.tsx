@@ -10,6 +10,7 @@ import { lightGroundIndex } from '@/light/color/lightMode'
 import { mixForPack } from '@/light/color/mix'
 import { COLOR_DESIGN_PACK } from '@/light/color/stage'
 import { clampDrag, keepsLine, type LightDrag } from './controls'
+import { PAIR_PATH } from './colorPairs'
 import { clampSize, sizeName } from './customSize'
 import {
   buildDialConfig,
@@ -37,7 +38,7 @@ import { FormatPicker } from './FormatPicker'
 import { motionLine, SHOW_MOTION } from './motion'
 import { timelineKey } from './motionTimeline'
 import { CHOICE_PATH, shownChoice, type MoodChoice } from './moodChoices'
-import { ChoicePicker, FilterPicker, MoodPicker, PackPicker } from './panelPickers'
+import { ChoicePicker, FilterPicker, MoodPicker, PackPicker, PairPicker } from './panelPickers'
 import { Preview } from './Preview'
 import { copyText, LINK_COPIED, LINK_NOT_COPIED, shareLink } from './share'
 import { SizeFields } from './SizeFields'
@@ -59,6 +60,8 @@ const MOOD_PATHS = ['mood']
 /** The options under the Mood tiles go between them and Shuffle. */
 const CHOICE_PATHS = [CHOICE_PATH]
 const PACK_PATHS = [PACK_DIAL_KEY]
+/** The premade pairs go between the pack strips and the color sliders. */
+const PAIR_PATHS = [PAIR_PATH]
 const MIX_PATHS = [MIX_DIAL_KEY]
 const SEED_PATHS = [SEED_DIAL_KEY]
 const FILTER_PATHS = [FILTER_DIAL_KEY]
@@ -457,6 +460,12 @@ export function Tool({ searchParams }: { searchParams: SearchParams }) {
               replace: true,
               card: 'colors',
               step: '1. Pick a color pack',
+            },
+            {
+              paths: PAIR_PATHS,
+              // The panel's own mix, which in light mode may still have White or Ice on, so the ring follows what was picked.
+              node: <PairPicker pack={pack} mix={panelMix(dial.values, pack)} onChange={(next) => setValue(MIX_DIAL_KEY, mixPanelValue(next))} />,
+              card: 'colors',
             },
             {
               paths: MIX_PATHS,

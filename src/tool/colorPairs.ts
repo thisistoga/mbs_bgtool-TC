@@ -1,0 +1,74 @@
+import { getPack, type ColorPack, type PackId } from '@/light'
+import { defaultMix, isColorOn, mixFromShares, type ColorMix } from '@/light/color/mix'
+
+/** A premade pair of a pack's colors: each color by its name in the pack, with its percent of the picture. */
+export interface ColorPair {
+  name: string
+  colors: readonly (readonly [name: string, percent: number])[]
+}
+
+/**
+ * The premade pairs under each pack's strips, over the color sliders (Toga, 2026-12-10: "add another module that
+ * includes a few premade color pairs", "Blue and teal", "Yellow and orange", "blue and yellow"; teal is the pack's
+ * Cyan). Picking one turns the pack's other colors off and sets the two at these percents, which the sliders then
+ * adjust. Bold's three are the ones Toga named. The other packs' pairs and every percent are first guesses.
+ */
+export const COLOR_PAIRS: Readonly<Record<PackId, readonly ColorPair[]>> = {
+  primary: [
+    { name: 'Blue & White', colors: [['Meta Blue', 60], ['White', 40]] },
+    { name: 'Blue & Black', colors: [['Meta Blue', 60], ['Near-black', 40]] },
+    { name: 'White & Black', colors: [['White', 50], ['Near-black', 50]] },
+  ],
+  bold: [
+    { name: 'Blue & Cyan', colors: [['Meta Blue', 60], ['Cyan', 40]] },
+    { name: 'Yellow & Orange', colors: [['Yellow', 50], ['Orange-red', 50]] },
+    { name: 'Blue & Yellow', colors: [['Meta Blue', 60], ['Yellow', 40]] },
+  ],
+  elemental: [
+    { name: 'Blue & Lime', colors: [['Meta Blue', 60], ['Lime', 40]] },
+    { name: 'Forest & Lime', colors: [['Forest', 50], ['Lime', 50]] },
+    { name: 'Blue & Plum', colors: [['Meta Blue', 60], ['Plum', 40]] },
+  ],
+  atmospheric: [
+    { name: 'Blue & Ice', colors: [['Meta Blue', 60], ['Ice', 40]] },
+    { name: 'Steel & Ice', colors: [['Steel', 50], ['Ice', 50]] },
+    { name: 'Blue & Slate', colors: [['Meta Blue', 60], ['Slate', 40]] },
+  ],
+}
+
+/** The name of the option that brings every color of the pack back, at the pack's default mix. */
+export const ALL_COLORS = 'All colors'
+
+/**
+ * The options' key in the panel, set on their tiles as `data-dial-path` (TilePicker). No DialKit control has it, so
+ * their slot sits right after the pack strips' (ToolPanel), and no link parameter has it either: a link keeps a pair as
+ * its `mix=`.
+ */
+export const PAIR_PATH = 'pair'
+
+/** The mix a pair sets: its two colors at their percents and the pack's other colors off. */
+export function pairMix(pack: ColorPack, pair: ColorPair): ColorMix {
+  const shares = pack.colors.map((color) => pair.colors.find(([name]) => name === color.name)?.[1] ?? 0)
+  const mix = mixFromShares(pack, shares)
+  if (!mix || pair.colors.some(([name]) => !pack.colors.some((color) => color.name === name))) throw new Error(`${pair.name} is not a pair of ${pack.id}`)
+  return mix
+}
+
+/** The mix an option sets, by its name: a pair's, or the pack's default mix for "All colors". */
+export function optionMix(packId: PackId, name: string): ColorMix {
+  const pack = getPack(packId)
+  const pair = COLOR_PAIRS[packId].find((candidate) => candidate.name === name)
+  return pair ? pairMix(pack, pair) : defaultMix(pack)
+}
+
+/**
+ * The option the mix shows, by which colors are on: a pair while exactly its two colors are on, whatever their
+ * percents, so the ring stays through slider adjustments; "All colors" while every color is on; null otherwise.
+ */
+export function shownOption(packId: PackId, mix: ColorMix): string | null {
+  const pack = getPack(packId)
+  const on = pack.colors.filter((_, index) => isColorOn(mix, index)).map((color) => color.name)
+  if (on.length === pack.colors.length) return ALL_COLORS
+  const pair = COLOR_PAIRS[packId].find((candidate) => on.length === candidate.colors.length && candidate.colors.every(([name]) => on.includes(name)))
+  return pair?.name ?? null
+}

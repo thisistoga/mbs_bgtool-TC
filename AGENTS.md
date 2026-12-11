@@ -430,6 +430,28 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   found boxy and blurred next to the seed layouts ("this looks very
   rectangular, and the shapes all look blurry compared to what we had").
   Keep Shuffle until the owner asks to remove it.
+- Premade color pairs sit between the pack strips and the color sliders
+  in step 1, under the title "Combination" (Toga, 2026-12-10, in Toga's
+  version: "add another module that includes a few premade color pairs",
+  "Blue and teal", "Yellow and orange", "blue and yellow"; "We're trying
+  to simplify the choices people make": pick a pack, pick a premade
+  combination, then "make very minor adjustments" with the sliders). The
+  tiles are "All colors", which sets the pack's default mix, then three
+  pairs, two to a row like the pack strips, each a strip of its colors as
+  wide as their percents (`COLOR_PAIRS` in `src/tool/colorPairs.ts`,
+  `PairPicker` in `src/tool/panelPickers.tsx`). Picking a pair turns the
+  pack's other colors off and sets the two at the pair's percents. A
+  pair's ring shows while exactly its two colors are on, whatever their
+  percents, so it stays through slider moves; "All colors" is ringed
+  while every color is on, and nothing is ringed otherwise. There is no
+  new link parameter: a link keeps a pair as its `mix=`. Bold's pairs are
+  the three Toga named (teal is the pack's Cyan): Meta Blue 60 with Cyan
+  40, Yellow 50 with Orange-red 50, Meta Blue 60 with Yellow 40. The
+  other packs' pairs and every percent are first guesses that Toga has
+  not reviewed. In light mode a pair with White or Ice still sets the
+  panel's mix, but the picture leaves the ground out and brings another
+  color back, so the sliders then show colors the ringed pair doesn't
+  name; this is not solved.
 - Motion: a timeline and a path (owner, 2026-11-30: "for motion i think
   we need a timeline and path", and "we can keep the path that was drawn
   for the bg"). They replace the Play row under Shuffle that the owner
