@@ -111,7 +111,7 @@ const CANT_DRAW_STYLE: CSSProperties = {
 
 const DRAG_HINT = 'Drag to reposition the gradient'
 /** The sample headline, to see how a background holds type (Toga, 2026-12-11). On the preview only, never exported. */
-const HEADLINE = 'Lorem ipsum dolor sit amet'
+const HEADLINE = 'Lorem ipsum\ndolor sit amet.'
 
 const sizeKey = (size: Box) => `${size.width}x${size.height}`
 

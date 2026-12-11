@@ -672,7 +672,9 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   with centered text (Toga, 2026-12-11, later: "a five-word lorem ipsum
   type headline that can be placed and locked to the upper left", "or
   center placed (center-aligned)", "the ability to turn that on and
-  off"). Before that it had six words and Left sat at the middle of the
+  off"). It is always two lines, "Lorem ipsum" then "dolor sit
+  amet." with the period (Toga, 2026-12-11: "break the headline like
+  this"). Before that it had six words and Left sat at the middle of the
   image's height.
   It is on the preview only: not in the exports, the link or the
   history. In Toga's version this replaces the owner's removal of the

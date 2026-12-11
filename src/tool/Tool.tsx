@@ -414,7 +414,8 @@ export function Tool({ searchParams }: { searchParams: SearchParams }) {
           scene={previewScene}
           exportSize={frame}
           paused={exportStatus === 'busy'}
-          hint={dragHint}
+          // The hint sits where the centered headline does, so it hides while a headline shows.
+          hint={dragHint && headline === 'off'}
           headline={headline === 'off' ? undefined : headline}
           onDrag={dragLine}
           onDragging={handleDragging}

@@ -1313,7 +1313,9 @@
   position: absolute;
   top: 7cqmin;
   left: 7cqmin;
-  width: min(calc(100cqw - 14cqmin), 11em);
+  width: max-content;
+  /* The headline's own line break (Preview.tsx), and no other. */
+  white-space: pre;
   margin: 0;
   color: #fff;
   font-size: clamp(14px, min(7.5cqw, 11cqh), 96px);
