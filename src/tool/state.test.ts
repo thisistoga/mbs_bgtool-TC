@@ -143,7 +143,7 @@ describe('the color mix in the URL', () => {
   })
 
   it("takes the pack's default mix for a mix= it cannot read or that doesn't fit the pack, and for the old positional mix=", () => {
-    for (const value of ['', 'abc', 'cyan:100', 'meta-blue:95,cyan:5', 'cyan:0,yellow:0', 'cyan:50,cyan:50', 'lime:50,cyan:50', 'Cyan:50,Yellow:50', 'cyan:-5,yellow:50', 'cyan:20.5,yellow:79.5', '20,10,10,60', '0,34,33,33']) {
+    for (const value of ['', 'abc', 'meta-blue:95,cyan:5', 'cyan:0,yellow:0', 'cyan:50,cyan:50', 'lime:50,cyan:50', 'Cyan:50,Yellow:50', 'cyan:-5,yellow:50', 'cyan:20.5,yellow:79.5', '20,10,10,60', '0,34,33,33']) {
       expect(parseQuery({ pack: 'bold', mix: value }).mix, value).toEqual(defaultMix(bold))
     }
     expect(parseQuery({ pack: 'elemental', mix: 'meta-blue:25,cyan:75' }).mix).toEqual(defaultMix(elemental))

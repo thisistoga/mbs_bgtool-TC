@@ -231,18 +231,27 @@ export function colorsOn(mix: ColorMix): number {
   return mix.shares.filter((share) => share > EPSILON).length
 }
 
-/** A color's switch can turn it off while more than MIN_COLORS_ON colors are on. */
+/**
+ * A color's switch can turn it off while another color is on, so the switches go down to one color alone (Toga,
+ * 2026-12-10). The sliders still keep two colors on.
+ */
 export function canTurnOff(mix: ColorMix, index: number): boolean {
-  return isColorOn(mix, index) && colorsOn(mix) > MIN_COLORS_ON
+  return isColorOn(mix, index) && colorsOn(mix) > 1
+}
+
+/** One color alone, with the whole picture. */
+export function soloMix(pack: ColorPack, index: number): ColorMix {
+  return { shares: pack.colors.map((_, i) => (i === index ? 1 : 0)) }
 }
 
 /**
  * A color's switch: off is the color at 0%, the others keeping their ratios; on brings it back at `restore` (the share
  * it had, or the default mix's). The mix stays as it is when the switch already matches, or when turning the color off
- * would leave fewer than MIN_COLORS_ON on.
+ * would leave no color on.
  */
 export function setColorOn(pack: ColorPack, mix: ColorMix, index: number, on: boolean, restore = defaultMix(pack).shares[index]): ColorMix {
   if (on === isColorOn(mix, index) || (!on && !canTurnOff(mix, index))) return mix
+  if (!on && colorsOn(mix) === 2) return soloMix(pack, mix.shares.findIndex((share, i) => i !== index && share > EPSILON))
   return setShare(pack, mix, index, on ? restore : 0)
 }
 
@@ -302,7 +311,10 @@ export function mixFromShares(pack: ColorPack, shares: readonly number[]): Color
   const total = sum(shares)
   if (total <= 0) return null
   const result = normalized(shares)
-  if (result.filter((share) => share > EPSILON).length < MIN_COLORS_ON) return null
+  const on = result.filter((share) => share > EPSILON).length
+  // One color alone has the whole picture (Toga, 2026-12-10).
+  if (on === 1) return { shares: result.map((share) => (share > EPSILON ? 1 : 0)) }
+  if (on < MIN_COLORS_ON) return null
   if (result.some((share) => share > MAX_SHARE + 0.005)) return null
   return { shares: result }
 }

@@ -1,7 +1,7 @@
 import { Slider } from 'dialkit'
 import { useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react'
 import type { ColorPack } from '@/light'
-import { canTurnOff, defaultMix, isColorOn, linkMix, MIX_STEP, mixPercents, setStep, stepForKey, stepRange, type ColorMix } from '@/light/color/mix'
+import { canTurnOff, colorsOn, defaultMix, isColorOn, linkMix, MIX_STEP, mixPercents, setColorOn, setStep, stepForKey, stepRange, type ColorMix } from '@/light/color/mix'
 import { hueOrder } from '@/light/color/packs'
 
 /** A run of changes to one color: the mix it started from and the last mix it set. */
@@ -44,8 +44,10 @@ interface MixControlProps {
  * stays in its place, greyed out, and takes no drags, clicks or keys, so the rows don't move when light mode turns on;
  * its share stays as it is (0% in light mode). At the right of each row a switch turns the color off and on (Toga,
  * 2026-12-10: "next to each color in the adjust combination section, I'd like to be able to quickly turn a color on and
- * off"): off is 0%, on brings back the share it had when it was switched off, or the default mix's. The switch can't
- * turn a color off while only two are on.
+ * off"): off is 0%, on brings back the share it had when it was switched off, or the default mix's. The switches go
+ * down to one color alone, which the picture draws in its own lighter and darker shades (Toga, 2026-12-10: "If I just
+ * picked Meta Blue, then it should really just give me one single hue, but tonal"); the last color's switch can't turn
+ * it off, and its slider stays at 100% until another color is switched on.
  */
 export function MixControl({ pack, mix, onChange, onDragging, disabled }: MixControlProps) {
   const rowsRef = useRef<HTMLDivElement>(null)
@@ -57,6 +59,8 @@ export function MixControl({ pack, mix, onChange, onDragging, disabled }: MixCon
 
   function setColor(index: number, value: number) {
     if (index === disabled) return
+    // One color alone stays at 100%: moving its slider down would bring every other color back at once.
+    if (colorsOn(mix) === 1 && isColorOn(mix, index)) return
     const { mix: next, run } = runStep(pack, runRef.current, mix, index, value)
     runRef.current = run
     if (!sameMix(next, mix)) onChange(next)
@@ -71,7 +75,8 @@ export function MixControl({ pack, mix, onChange, onDragging, disabled }: MixCon
     if (on && !canTurnOff(mix, index)) return
     const key = `${pack.id}:${index}`
     if (on) sharesRef.current[key] = mix.shares[index]
-    const next = linkMix(pack, setStep(pack, mix, index, on ? 0 : (sharesRef.current[key] ?? defaultMix(pack).shares[index])))
+    // Off with two colors on leaves the other one alone with the whole picture; the sliders can't set that.
+    const next = on && colorsOn(mix) === 2 ? setColorOn(pack, mix, index, false) : linkMix(pack, setStep(pack, mix, index, on ? 0 : (sharesRef.current[key] ?? defaultMix(pack).shares[index])))
     runRef.current = null
     if (!sameMix(next, mix)) onChange(next)
   }

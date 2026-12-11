@@ -547,8 +547,22 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   combination section, I'd like to be able to quickly turn a color on
   and off"). Off is 0%; on brings back the share the color had when it
   was switched off, or its share in the default mix. A switch can't turn
-  a color off while only two are on, and in light mode White's or Ice's
-  switch is locked like its row (`src/tool/MixControl.tsx`).
+  the last color off, and in light mode White's or Ice's switch is locked
+  like its row (`src/tool/MixControl.tsx`).
+- One color alone is allowed in Toga's version (Toga, 2026-12-10: "having
+  the option to just pick one single color, but giving it all the
+  treatments", "If I just picked Meta Blue, then it should really just
+  give me one single hue, but tonal"). The switches go down to one color,
+  which then has 100%; its slider stays at 100% until another color is
+  switched on, and the sliders alone still keep two colors on. The link
+  is `mix=meta-blue:100`. The color stage needed no change: one color
+  draws in its own lighter and darker shades in every mood. White alone
+  draws grey-blue and Primary's Near-black alone draws blue, from their
+  ramps. This replaces, in Toga's version, the owner's removal of one
+  color at 100% on 2026-11-17 ("mmm i dont like just one color"), which
+  was one color mixed with white. The MCP server still asks for two
+  colors. `scripts/light/one-color-sheet.mjs` renders every color alone
+  in each mood.
 - The color sliders sit under a row named "Refine" that shows and hides
   them (Toga, 2026-12-10: "make a show/hide for the sliders and call it
   'refine' for now"). They are hidden when the page loads, and the row

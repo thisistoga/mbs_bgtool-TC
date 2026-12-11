@@ -186,17 +186,20 @@ describe("each color's switch", () => {
     expect(setColorOn(bold, off, yellow, true).shares[yellow]).toBeCloseTo(0.15, 12)
   })
 
-  it("keeps the last two colors on: their switches don't turn them off", () => {
+  it('turns colors off down to one alone, which keeps the whole picture', () => {
     const [blue, cyan, yellow, red] = ['Meta Blue', 'Cyan', 'Yellow', 'Orange-red'].map((name) => at(bold, name))
     let mix = setColorOn(bold, defaultMix(bold), yellow, false)
-    expect(canTurnOff(mix, red)).toBe(true)
     mix = setColorOn(bold, mix, red, false)
-    expect(colorsOn(mix)).toBe(MIN_COLORS_ON)
+    expect(colorsOn(mix)).toBe(2)
+    expect(canTurnOff(mix, cyan)).toBe(true)
+    mix = setColorOn(bold, mix, cyan, false)
+    expect(mix.shares[blue]).toBe(1)
+    expect(colorsOn(mix)).toBe(1)
     expect(canTurnOff(mix, blue)).toBe(false)
-    expect(canTurnOff(mix, cyan)).toBe(false)
-    expect(canTurnOff(mix, yellow)).toBe(false)
     expect(setColorOn(bold, mix, blue, false)).toBe(mix)
-    expect(setColorOn(bold, mix, cyan, false)).toBe(mix)
+    expect(formatMix(bold, mix)).toBe('meta-blue:100')
+    expect(parseMix(bold, 'meta-blue:100')).toEqual(mix)
+    expect(colorsOn(setColorOn(bold, mix, cyan, true))).toBe(2)
     expect(MIN_COLORS_ON).toBe(2)
   })
 
@@ -438,7 +441,7 @@ describe('mix in the URL', () => {
   })
 
   it('gives the default for a mix= that does not fit the pack, and for the old positional mix=', () => {
-    for (const bad of ['40,20,20,20', '0,34,33,33', 'a,b,c,d', 'cyan:100', 'meta-blue:95,cyan:5', 'cyan:0,yellow:0', 'cyan:40,cyan:60', 'lime:50,cyan:50', 'Cyan:50,Yellow:50', 'cyan:-5,yellow:50', 'cyan;50,yellow;50', 'cyan:50,,yellow:50']) {
+    for (const bad of ['40,20,20,20', '0,34,33,33', 'a,b,c,d', 'meta-blue:95,cyan:5', 'cyan:0,yellow:0', 'cyan:40,cyan:60', 'lime:50,cyan:50', 'Cyan:50,Yellow:50', 'cyan:-5,yellow:50', 'cyan;50,yellow;50', 'cyan:50,,yellow:50']) {
       expect(parseMix(bold, bad).shares, bad).toEqual(defaultMix(bold).shares)
     }
   })
@@ -451,7 +454,7 @@ describe('mix in the URL', () => {
 
   it('checks shares from code the same way', () => {
     expect(mixFromShares(bold, [0.4, 0.2, 0.2, 0.2])?.shares[0]).toBeCloseTo(0.4, 12)
-    expect(mixFromShares(bold, [1, 0, 0, 0])).toBeNull()
+    expect(mixFromShares(bold, [1, 0, 0, 0])?.shares).toEqual([1, 0, 0, 0])
     expect(mixFromShares(bold, [0.5, 0.5])).toBeNull()
     expect(mixFromShares(bold, [Number.NaN, 0.5, 0.25, 0.25])).toBeNull()
   })
