@@ -95,18 +95,31 @@ describe('Rush Part Two', () => {
       rows.forEach(([at, width], i) => {
         expect(at).toBeGreaterThan(0.1)
         expect(at).toBeLessThan(0.9)
-        expect(width).toBeGreaterThan(0)
+        expect(Math.abs(width)).toBeGreaterThan(0.01)
+        // A shadow is wider than a white streak, and only a shadow's width has a sign.
+        if (rows[i][2] > 0) expect(width).toBeLessThan(0.03)
+        if (rows[i][2] < 0) expect(Math.abs(width)).toBeGreaterThan(0.03)
         if (i > 0) expect(at - rows[i - 1][0]).toBeGreaterThan(0.05)
       })
     }
   })
 
-  it('draws the dark streaks darker than every color that is on, and the white ones white', () => {
+  it('draws a shadow as a deeper shade of each color it falls on, and the white streaks white', () => {
     for (const pack of PACKS) {
       const table = rushPointTable(pack, defaultMix(pack), null)
       expect(table.white[0]).toBeGreaterThan(0.97)
-      table.mid.forEach((lab) => expect(table.dark[0]).toBeLessThanOrEqual(lab[0] + 1e-6))
-      expect(table.darkOver[1]).toBeGreaterThan(table.darkOver[0])
+      expect(table.shadow).toHaveLength(table.mid.length)
+      table.shadow.forEach((lab, i) => {
+        // Never lighter than the color's own deep shade, and a light color keeps most of its lightness.
+        expect(lab[0]).toBeLessThanOrEqual(table.deep[i][0] + 1e-6)
+        if (table.mid[i][0] > 0.85) expect(lab[0]).toBeGreaterThan(0.6)
+      })
     }
+  })
+
+  it('falls to either side of a shadow\'s firm edge, by seed', () => {
+    const widths = Array.from({ length: 60 }, (_, i) => streaks(i + 1)).flatMap((list) => Array.from({ length: MAX_STREAKS }, (_, i) => list.slice(4 * i, 4 * i + 4)).filter((row) => row[2] < 0).map((row) => row[1]))
+    expect(widths.some((width) => width > 0)).toBe(true)
+    expect(widths.some((width) => width < 0)).toBe(true)
   })
 })

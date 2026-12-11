@@ -609,28 +609,52 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
     tapered ends. With the point inside the frame a soft glow in a
     light shade of the lightest color covers the place where the rays
     meet; this view is busier and less like the photo.
-  - One or two white streaks and one or two dark streaks run along
-    the rays (Toga, 2026-12-11: "Can you add a streak or two of white
-    and dark streaks to the rush pt2"). The seed sets how many and
-    where, so "Randomized Position" moves them, and the pack and the
-    sliders don't. Each has a thin core and a faint wider edge, is
-    strongest for part of its length, and fades toward the point. A
-    white streak is a very light tint of the color under it (pale blue
-    over Meta Blue, cream over Yellow), not pure white: it goes 60% of
-    the way from that color's pale shade to white (Toga, 2026-12-11:
-    "can you dim the white streaks a little so its not pure white";
-    `STREAK_WHITE_SHARE`). Before that it went 92% of the way. A dark streak goes to
-    a very deep shade of the darkest color that is on (navy under Meta
-    Blue, near-black under Near-black or Plum) and fades out where it
-    crosses a color much lighter than that one, since Yellow or
-    Orange-red mixed toward navy goes grey or brown. With only light
-    colors on (Yellow with Orange-red) it is a deep red, not black.
-    The streaks' area is taken from the colors under them, so shares
-    are off by a little. A white streak that crosses the sample
-    headline makes those letters a little harder to read. With the point dragged
-    into the frame each streak keeps to one side of the line (`streaks`
-    in `src/light/recipes/rush/point.ts`; `uRpWhite`, `uRpDark` in
+  - One or two white streaks and one or two shadows run along the
+    rays (Toga, 2026-12-11: "Can you add a streak or two of white and
+    dark streaks to the rush pt2"). The seed sets how many and where,
+    so "Randomized Position" moves them, and the pack and the sliders
+    don't. Each is strongest for part of its length and fades toward
+    the point. A white streak has a thin core and a faint wider edge.
+    It is a very light tint of the color under it (pale blue over Meta
+    Blue, cream over Yellow), not pure white: it goes 60% of the way
+    from that color's pale shade to white (Toga, 2026-12-11: "can you
+    dim the white streaks a little so its not pure white";
+    `STREAK_WHITE_SHARE`). Before that it went 92% of the way. A white
+    streak that crosses the sample headline makes those letters a
+    little harder to read. With the point dragged into the frame each
+    streak and shadow keeps to one side of the line (`streaks` in
+    `src/light/recipes/rush/point.ts`; `uRpWhite`, `uRpShadow` in
     `src/light/color/rushPointStage.ts`).
+  - The dark streaks are shadows (Toga, 2026-12-11: "make the black
+    streaks feel more like a shadow than just a black streak. I think
+    that's actually one of the things that the original Rush did
+    pretty well: giving the rush feeling a little bit of depth"). In
+    Rush the dark is wide and soft, sits beside a firm bright edge,
+    and is a deep shade of the band's own color; the shadows here
+    follow that.
+    - A shadow has one firm edge and fades out slowly to its other
+      side, about six times as far, so it reads as the shade beside a
+      fold. The seed picks which side it falls to. It is two to three
+      times as wide as the dark streak was.
+    - Just outside the firm edge the color goes a little paler, like
+      light on the fold's edge (`SHADOW_EDGE`, `SHADOW_REACH`,
+      `SHADOW_RIM` in `point.ts`).
+    - A shadow takes each color it falls on to a deeper shade of that
+      color, along the color's ramp: Meta Blue to navy, Orange-red to a
+      deep red, Cyan to a teal blue, Yellow to gold. A light color goes
+      less deep than a dark one, so Yellow is never olive or brown
+      (`SHADOW_UNDER`, `SHADOW_UNDER_LIGHT` in `rushPointStage.ts`).
+      Before, a dark streak went to one very deep shade of the darkest
+      color that was on and faded out over the light colors.
+    - Under a shadow two colors blend over less than half the usual
+      width, since colors far apart in hue (Cyan and Yellow) meet
+      through a dull shade there. A thin dull line can still show
+      where they meet.
+    - A shadow is a shade of the color under it, so it counts toward
+      that color's share. With all of a pack's colors on, a seed with
+      two shadows over Meta Blue is mostly navy.
+    - Light mode is still the first pass: a shadow there is a little
+      under the color's own swatch.
   - The photo's grain is the Grain filter in step 3; it is not drawn
     into the mood.
   - Changing the pack keeps the point and the patches; the sliders

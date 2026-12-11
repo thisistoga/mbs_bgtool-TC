@@ -12,8 +12,8 @@ import { groundColor, lightGroundLevel } from './stageLight'
  * The colors of Rush Part Two (`rush.point`, an experiment; Toga, 2026-12-11). The recipe gives each pixel a place
  * along the fan (0 to 1, by the frame's area), a tone and the glow over the vanishing point. Here the pack's colors
  * that are on lie along the place in the pack's allowed order (`saffronOrder`), each as wide as its share, and blend
- * into their neighbours in Oklab. The tone moves a color through its own deeper and paler shades (its ramp), so a
- * streak of shadow in Yellow is gold, never olive, and nothing goes to black or to white.
+ * into their neighbours in Oklab. The tone moves a color through its own deeper and paler shades (its ramp), and a
+ * shadow takes it deeper along the same ramp, so a shadow in Yellow is gold, never olive, and nothing goes to white.
  */
 
 type Lab = [number, number, number]
@@ -30,15 +30,21 @@ const GLOW_OVER = 0.16
 const GLOW_SHARE = 0.88
 /** A blend between two colors is at most this wide (place units) to each side of their boundary, and at least this. */
 const BLEND_MOST = 0.17
-/** The streaks (Toga, 2026-12-11): how light the white ones are, how dark the dark ones, and how much of each shows at its core. */
+/** The white streaks (Toga, 2026-12-11): how light they are. */
 const STREAK_WHITE: Lab = [0.985, 0, 0]
-const STREAK_DARK_L = 0.15
-/** A dark streak is this far under the darkest color on (Oklab L), and fades out over colors this much lighter than it. */
-const STREAK_DARK_UNDER = 0.38
-/** With only light colors on (Yellow with Orange-red) the dark streak stays a deep shade of the color, not near-black. */
-const STREAK_DARK_UNDER_LIGHT = 0.26
-const STREAK_DARK_OVER: [number, number] = [0.05, 0.14]
-const STREAK_SHARE = 0.92
+/**
+ * The shadows (Toga, 2026-12-11: "make the black streaks feel more like a shadow than just a black streak"). A shadow
+ * takes each color it falls on to a deeper shade of that color: this far under the swatch (Oklab L) for a dark or
+ * middle color (Meta Blue to navy) and less for a light one, so Yellow in shadow is gold and never olive or brown.
+ */
+const SHADOW_UNDER = 0.4
+const SHADOW_UNDER_LIGHT = 0.12
+/** Swatches from this lightness to this one go from the full drop to the light colors' drop. */
+const SHADOW_LIGHT_FROM = 0.5
+const SHADOW_LIGHT_TO = 0.8
+/** The deepest a shadow goes, and how much of it shows where it is strongest. */
+const SHADOW_FLOOR = 0.08
+const SHADOW_SHARE = 0.92
 /** A white streak shows less of its white than a dark streak does of its dark, so it is a very light tint of the color under it, not pure white (Toga, 2026-12-11). */
 const STREAK_WHITE_SHARE = 0.6
 const BLEND_LEAST = 0.04
@@ -77,11 +83,10 @@ export interface RushPointTable {
   bounds: number[]
   halfWidths: number[]
   glow: Lab
-  /** What the white and the dark streaks go to. */
+  /** What the white streaks go to. */
   white: Lab
-  dark: Lab
-  /** The swatch lightness where a dark streak starts to fade out, and where it is gone. */
-  darkOver: [number, number]
+  /** Each color's shade in the deepest part of a shadow. */
+  shadow: Lab[]
 }
 
 /**
@@ -116,18 +121,17 @@ export function rushPointTable(pack: ColorPack, mix: ColorMix, ground: Lab | nul
     if (lab[0] > mid[lightest][0]) lightest = i
   })
   const glow = ground ?? (mid[lightest][0] >= PALE_TOP ? mid[lightest] : shade(hexes[lightest], pack.id, Math.min(0.95, mid[lightest][0] + GLOW_OVER)))
-  // The white streaks go to white (the ground in light mode). The dark ones go to a very deep shade of the darkest
-  // color that is on: navy under Meta Blue, near-black under Near-black, a deep red under Orange-red when nothing
-  // darker is on; in light mode, that color's own swatch.
-  let darkest = 0
-  swatch.forEach((lab, i) => {
-    if (lab[0] < swatch[darkest][0]) darkest = i
+  // The white streaks go to white (the ground in light mode). A shadow takes each color to a deeper shade of itself:
+  // Meta Blue to navy, Orange-red to a deep red, Cyan to a teal blue, Yellow to gold. In light mode the colors are drawn
+  // pale, so a shadow there is a little under the color's own swatch.
+  const shadow = hexes.map((hex, i): Lab => {
+    const own = swatch[i][0]
+    if (ground) return shade(hex, pack.id, Math.max(SHADOW_FLOOR, own - 0.08))
+    const light = Math.min(1, Math.max(0, (own - SHADOW_LIGHT_FROM) / (SHADOW_LIGHT_TO - SHADOW_LIGHT_FROM)))
+    const L = Math.max(SHADOW_FLOOR, own - (SHADOW_UNDER + (SHADOW_UNDER_LIGHT - SHADOW_UNDER) * light))
+    return shade(hex, pack.id, Math.min(deep[i][0], L))
   })
-  const darkestL = swatch[darkest][0]
-  const dark = ground ? swatch[darkest] : shade(hexes[darkest], pack.id, Math.min(darkestL, Math.max(STREAK_DARK_L, darkestL - (darkestL > 0.6 ? STREAK_DARK_UNDER_LIGHT : STREAK_DARK_UNDER))))
-  const from = mid[darkest][0]
-  const darkOver: [number, number] = [from + STREAK_DARK_OVER[0], from + STREAK_DARK_OVER[1]]
-  return { hexes, shares, mid, deep, pale, bounds, halfWidths, glow, white: ground ?? STREAK_WHITE, dark, darkOver }
+  return { hexes, shares, mid, deep, pale, bounds, halfWidths, glow, white: ground ?? STREAK_WHITE, shadow }
 }
 
 export const RUSH_POINT_STAGE_GLSL = /* glsl */ `
@@ -140,9 +144,8 @@ uniform vec4 uRpHalfW;
 uniform vec3 uRpGlow;
 uniform float uRpGlowShare;
 uniform vec3 uRpWhite;
-uniform vec3 uRpDark;
-uniform vec2 uRpDarkOver;
-uniform float uRpStreakShare;
+uniform vec3 uRpShadow[${MAX_STOPS}];
+uniform float uRpShadowShare;
 uniform float uRpWhiteShare;
 
 float rpEase(float t) {
@@ -158,14 +161,17 @@ vec3 rpShade(int k, float tone) {
 vec3 colorStage(vec2 uv, vec3 radiance) {
   if (uRpCount <= 0) return radiance;
   float place = clamp(radiance.r, 0.0, 1.0);
-  // The tone comes as -2 to 2: to 1 either way it is the color's own shades, and past that a white or a dark streak.
+  // The tone comes as -2 to 2: to 1 either way it is the color's own shades, and past that a white streak or a shadow.
   float wide = clamp(radiance.g * 4.0 - 2.0, -2.0, 2.0);
   float tone = clamp(wide, -1.0, 1.0);
   float glow = clamp(radiance.b, 0.0, 1.0);
 
   // Round the vanishing point the blends widen, so the colors meet there softly and not in sharp tips. Elsewhere a
-  // blend is wider in the shadows and tighter in the light, so the edges change softness along their length.
-  vec4 hw = uRpHalfW * (1.0 + 4.0 * glow) * mix(1.7, 0.55, 0.5 + 0.5 * tone);
+  // blend is wider in a color's deep shades and tighter in the light, so the edges change softness along their length.
+  // Under a shadow it tightens again: two colors far apart in hue meet through a dull shade there, so that meeting is
+  // kept thin.
+  float under = clamp(-wide - 1.0, 0.0, 1.0);
+  vec4 hw = uRpHalfW * (1.0 + 4.0 * glow) * mix(1.7, 0.55, 0.5 + 0.5 * tone) * mix(1.0, 0.45, under);
   vec4 w = vec4(0.0);
   if (uRpCount >= 2) w.x = rpEase((place - (uRpBounds.x - hw.x)) / max(2.0 * hw.x, 1e-4));
   if (uRpCount >= 3) w.y = rpEase((place - (uRpBounds.y - hw.y)) / max(2.0 * hw.y, 1e-4));
@@ -176,14 +182,12 @@ vec3 colorStage(vec2 uv, vec3 radiance) {
   lab = mix(lab, rpShade(2, tone), w.y);
   lab = mix(lab, rpShade(3, tone), w.z);
   lab = mix(lab, rpShade(4, tone), w.w);
-  // How light the color here is at its swatch, whatever its tone.
-  float swatchL = mix(mix(mix(mix(uRpMid[0].x, uRpMid[1].x, w.x), uRpMid[2].x, w.y), uRpMid[3].x, w.z), uRpMid[4].x, w.w);
-
-  // The white streaks show over every color. The dark ones show over the darker colors that are on and fade out
-  // where they cross a light one, since a light color mixed toward a dark one goes grey or brown.
+  // A shadow takes the colors under it to their own shadow shades, blended the way the colors are, so it changes
+  // color with what it falls on and never mixes a light color toward a dark one, which goes grey or brown.
+  vec3 shadow = mix(mix(mix(mix(uRpShadow[0], uRpShadow[1], w.x), uRpShadow[2], w.y), uRpShadow[3], w.z), uRpShadow[4], w.w);
+  lab = mix(lab, shadow, uRpShadowShare * under * under * (3.0 - 2.0 * under));
+  // The white streaks show over every color.
   lab = mix(lab, uRpWhite, uRpWhiteShare * rpEase(wide - 1.0));
-  float overDark = 1.0 - smoothstep(uRpDarkOver.x, uRpDarkOver.y, swatchL);
-  lab = mix(lab, uRpDark, uRpStreakShare * overDark * rpEase(-wide - 1.0));
   lab = mix(lab, uRpGlow, uRpGlowShare * glow);
 
   // A fine dither, so the long soft blends don't band.
@@ -222,9 +226,8 @@ export function prepareRushPointStage(
     uRpGlow: table.glow,
     uRpGlowShare: GLOW_SHARE,
     uRpWhite: table.white,
-    uRpDark: table.dark,
-    uRpDarkOver: table.darkOver,
-    uRpStreakShare: STREAK_SHARE,
+    uRpShadow: flat(table.shadow),
+    uRpShadowShare: SHADOW_SHARE,
     uRpWhiteShare: STREAK_WHITE_SHARE,
   }
   return {

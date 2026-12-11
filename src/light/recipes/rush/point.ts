@@ -18,8 +18,10 @@ import type { ComposeInput, Composition, ControlValues, ParamSpec, RecipeContext
  * - The place is then read through the share of the frame's area under it (`fanField`), so a color whose share is 30%
  *   covers 30% of the frame.
  * - A second noise, smeared the same way, is the tone: where a color goes to its deeper or paler shade.
- * - One or two white streaks and one or two dark ones run along the rays (`streaks`; Toga, 2026-12-11: "add a streak
- *   or two of white and dark streaks"). Each fades in and out along its length.
+ * - One or two white streaks and one or two shadows run along the rays (`streaks`; Toga, 2026-12-11: "add a streak
+ *   or two of white and dark streaks", then "make the black streaks feel more like a shadow than just a black
+ *   streak"). A shadow has one firm edge with a paler line along it and fades out slowly to its other side, like the
+ *   shade beside a fold. Each fades in and out along its length.
  * - A dragged line starts at the point, the sweep runs round the line's direction, and the line's length is the speed:
  *   a longer line gives longer tongues.
  *
@@ -85,17 +87,28 @@ export function lattices(seed: number): { a: number[]; b: number[]; t: number[] 
   return { a: fill(64), b: fill(64), t: fill(32) }
 }
 
-/** The most streaks a picture has, and how many numbers describe one: where across the rays, how wide, white (1) or dark (-1), and a phase. */
+/**
+ * The most streaks a picture has, and how many numbers describe one: where across the rays, how wide, a white streak
+ * (1) or a shadow (-1), and a phase. A shadow's width has a sign: which side of its firm edge the shade falls to.
+ */
 export const MAX_STREAKS = 4
 const STREAK_SIZE = 4
+/** A shadow's width across the rays (shares of the sweep the frame shows): the least and the most. */
+const SHADOW_WIDTH: [number, number] = [0.03, 0.05]
+/** A shadow's firm edge, its slow side and the paler line along the firm edge, in shadow widths; and how far that line lifts the tone. */
+const SHADOW_EDGE = 0.4
+const SHADOW_REACH = 2.4
+const SHADOW_RIM = 0.45
+const SHADOW_RIM_LIFT = 0.45
 
 /**
- * The seed's streaks: one or two white and one or two dark, each at its own place across the rays the frame shows (0
- * to 1, kept off the frame's edges and apart from each other). The dark ones are wider and softer than the white.
- * Unused places have kind 0.
+ * The seed's streaks: one or two white and one or two shadows, each at its own place across the rays the frame shows
+ * (0 to 1, kept off the frame's edges and apart from each other). A shadow is much wider than a white streak and falls
+ * to one side of its place, which the seed picks. Unused places have kind 0.
  */
 export function streaks(seed: number): number[] {
   const next = seeded(seed, 0x3c6ef372)
+  const side = seeded(seed, 0x1b873593)
   const kinds = [1, -1, next() < 0.5 ? 1 : 0, next() < 0.5 ? -1 : 0]
   // Shuffle which place each kind takes, so white and dark fall in a different order by seed.
   for (let i = kinds.length - 1; i > 0; i--) {
@@ -104,8 +117,9 @@ export function streaks(seed: number): number[] {
   }
   return kinds.flatMap((kind, i) => {
     const at = 0.12 + ((i + 0.2 + 0.6 * next()) / MAX_STREAKS) * 0.76
-    const width = kind > 0 ? 0.012 + 0.012 * next() : 0.02 + 0.02 * next()
-    return [at, width, kind, 8 * next()]
+    const width = kind > 0 ? 0.012 + 0.012 * next() : SHADOW_WIDTH[0] + (SHADOW_WIDTH[1] - SHADOW_WIDTH[0]) * next()
+    // The side comes from its own draws, so the streaks keep the places they had before the shadows had a side.
+    return [at, kind < 0 && side() < 0.5 ? -width : width, kind, 8 * next()]
   })
 }
 
@@ -434,20 +448,27 @@ vec3 radiance(vec2 uv, vec2 p) {
   float tone = 3.0 * (tonePatches - 0.5) + 0.5 * strength * streaks;
   tone = tone / sqrt(1.0 + tone * tone);
 
-  // The white and dark streaks: each follows a ray at its place across the sweep, with a thin core and a faint wider
-  // edge, and fades in and out along its length. They push the tone past the color's own shades, to 2 (white) or -2
-  // (dark), and fade out toward the point.
+  // The white streaks and the shadows: each follows a ray at its place across the sweep and fades in and out along its
+  // length. They push the tone past the color's own shades, to 2 (white) or -2 (shadow), and fade out toward the point.
+  // A white streak has a thin core and a faint wider edge. A shadow has a firm edge on one side and fades out slowly to
+  // the other, with a paler line just outside the firm edge: the shade beside a fold, with light on the fold's edge.
   for (int i = 0; i < ${MAX_STREAKS}; i++) {
     vec4 streak = uRpStreaks[i];
     if (streak.z == 0.0) continue;
     float off = (sweep - streak.x) / streak.y;
-    float across = 0.8 * exp(-off * off) + 0.2 * exp(-off * off / 9.0);
     float along = rpNoiseB(vec2(streak.w, logR * uRpRows * 0.8 + streak.w * 1.7), 1, 3);
+    // At its faintest a streak is still a paler or deeper stretch of the color under it, so it never drops out of a frame.
+    float shown = (0.5 + 0.5 * smoothstep(0.3, 0.6, along)) * smoothstep(0.05, 0.5, dist);
     // With the point in the frame the sweep runs out both ways from the line, so a streak keeps to one side of it.
-    if (uRpAround == 1) across *= smoothstep(-0.05, 0.05, fromAxis * (streak.w > 4.0 ? 1.0 : -1.0));
-    // At its faintest a streak is still a paler or deeper line of the color under it, so it never drops out of a frame.
-    float amount = across * (0.5 + 0.5 * smoothstep(0.3, 0.6, along)) * smoothstep(0.05, 0.5, dist);
-    tone = mix(tone, 2.0 * streak.z, amount);
+    if (uRpAround == 1) shown *= smoothstep(-0.05, 0.05, fromAxis * (streak.w > 4.0 ? 1.0 : -1.0));
+    if (streak.z > 0.0) {
+      tone = mix(tone, 2.0, (0.8 * exp(-off * off) + 0.2 * exp(-off * off / 9.0)) * shown);
+    } else {
+      float reach = off < 0.0 ? ${SHADOW_EDGE.toFixed(3)} : ${SHADOW_REACH.toFixed(3)};
+      float rim = (off + 1.0) / ${SHADOW_RIM.toFixed(3)};
+      tone = mix(tone, max(tone, 1.0), ${SHADOW_RIM_LIFT.toFixed(3)} * exp(-rim * rim) * shown);
+      tone = mix(tone, -2.0, exp(-off * off / (reach * reach)) * shown);
+    }
   }
 
   // The glow over the point, where every ray meets.
