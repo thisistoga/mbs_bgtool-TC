@@ -591,7 +591,7 @@ export function prepareColorStage(input: ColorStageInput): PreparedColorStage | 
   return {
     chunk: COLOR_STAGE_GLSL,
     // The engine's glow reads the colors' dim paths with these, so a glow fades through the same colors as its light.
-    uniforms: { ...stageUniforms(solved), uMixBridgeSize: [grid.width, grid.height], ...glowDimUniforms(stageDimPaths(solved.colors)), ...lightModeUniforms(pack, level, solved.colors, lightRangeGrid), ...noWhiteUniforms(solved.colors, noWhite, peakSeen) },
+    uniforms: { ...stageUniforms(solved), uMixBridgeSize: [grid.width, grid.height], ...glowDimUniforms(stageDimPaths(solved.colors)), ...lightModeUniforms(pack, level, solved.colors, lightRangeGrid), ...noWhiteUniforms(solved.colors, noWhite, peakSeen), uMixSoften: solved.colors.length <= 2 && level <= 0 ? 1 : 0 },
     textures,
     release() {
       for (const target of Object.values(textures)) input.gpu.release(target)

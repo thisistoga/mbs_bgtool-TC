@@ -563,6 +563,17 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   was one color mixed with white. The MCP server still asks for two
   colors. `scripts/light/one-color-sheet.mjs` renders every color alone
   in each mood.
+- Pictures with one or two colors on have softer shadows (Toga,
+  2026-12-10: "please soften the shadow effect, its really muddying the
+  colors"). Dim light rises, most in the lower middle of the range, so a
+  light color's shadow is a nearer shade of it (Yellow's a deep gold, not
+  brown; Meta Blue's a mid blue, not navy). Black stays black, bright
+  light stays as it is, and the dark colors (Slate, Forest, Plum,
+  Near-black) stay dark. It covers every mood. Three or more colors and
+  light mode draw as before (`SOFTEN_TO`, `SOFTEN_BY` and `softenLight`
+  in `src/light/color/stageGlsl.ts`, `uMixSoften` in
+  `src/light/color/stage.ts`). In Toga's version this is an exception to
+  the design's light and dark layout staying the same in every mix.
 - The color sliders sit under a row named "Refine" that shows and hides
   them (Toga, 2026-12-10: "make a show/hide for the sliders and call it
   'refine' for now"). They are hidden when the page loads, and the row
