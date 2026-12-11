@@ -90,7 +90,11 @@ export function PackPicker({ value, onChange }: { value: PackId; onChange: (pack
       onChange={onChange}
       tile={(option) => {
         const pack = getPack(option.value)
-        return hueOrder(pack).map((index) => <span key={pack.colors[index].hex} style={{ background: pack.colors[index].hex }} />)
+        // Meta Blue first in every strip, then the rest in the pack's order (Toga, 2026-12-11: "blue should be the
+        // first color in each of those strips"). The pictures and the sliders keep the pack's own order.
+        const order = hueOrder(pack)
+        const blue = order.find((index) => pack.colors[index].name === 'Meta Blue')
+        return (blue === undefined ? order : [blue, ...order.filter((index) => index !== blue)]).map((index) => <span key={pack.colors[index].hex} style={{ background: pack.colors[index].hex }} />)
       }}
     />
   )

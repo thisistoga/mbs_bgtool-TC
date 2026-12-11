@@ -557,6 +557,15 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   combination as well?"). Sand is the pack's Tan. It sets Tan 50 and
   Meta Blue 50, a guess. Saffron disallows Tan next to Meta Blue; it is
   in because Toga asked for it.
+- Elemental has a fifth combination of three colors, "Sand, Blue &
+  Lime" (Toga, 2026-12-11: "add sand, blue, and lime as a combination"),
+  at Tan 35, Meta Blue 40 and Lime 25, a guess.
+- Meta Blue is the first color in every pack strip, then the pack's
+  other colors in the pack's order (Toga, 2026-12-11: "for all the color
+  pack colors, blue should be the first color in each of those strips").
+  Only the strips changed: the pictures, the sliders and the combination
+  circles keep their orders (`PackPicker` in
+  `src/tool/panelPickers.tsx`).
 - (taken out 2026-12-11) Sunrise with exactly two colors on is two zones, one per color (Toga,
   2026-12-10: "the shadow shouldn't be a different hue. We shouldn't be
   creating green, sand, green. It should just be creating sand, green",
