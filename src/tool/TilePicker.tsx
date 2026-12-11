@@ -56,7 +56,7 @@ interface TilePickerProps<T extends string> {
   info?: ReactNode
   /** Tiles per row; all of them in one row when left out. */
   columns?: number
-  /** One tile per row, with its name under the face and left-aligned. */
+  /** One tile per row, with its name at the left of the face. */
   stacked?: boolean
   /** A thin line over the group, between it and the group before it in the same card. */
   divided?: boolean

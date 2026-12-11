@@ -68,9 +68,10 @@ export function ChoicePicker({ mood, value, onChange }: { mood: MoodId; value: M
 }
 
 /**
- * Each pack as a strip of its own colors in hue order, as the color rows and the pictures have them, one to a row with
- * its name under it, left-aligned (Toga, 2026-12-10: "all the colors in the color module need to be stacked"). They
- * were two rows of two (owner, 2026-11-13).
+ * Each pack as a strip of its own colors in hue order, as the color rows and the pictures have them, one to a row: its
+ * name at the left and the strip at the right with round ends (Toga, 2026-12-10: "all the colors in the color module
+ * need to be stacked", then a sketch of names beside pill-shaped bars, "to save space"). They were two rows of two
+ * (owner, 2026-11-13).
  */
 export function PackPicker({ value, onChange }: { value: PackId; onChange: (pack: PackId) => void }) {
   return (

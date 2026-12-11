@@ -456,8 +456,11 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   stacked, and similarly, all the labels for each color need to be under
   the color, swatches, and left-aligned", with "a subtle, tasteful line
   divider between the colors section and the combination section"): the
-  pack strips are one to a row, each pack's name under its strip and
-  left-aligned, with a thin line over "Combination". The combinations
+  pack strips are one to a row, with a thin line over "Combination". Each
+  pack's name is at the left of its strip, the names in one column, and
+  the strip has round ends (Toga, 2026-12-10, with a sketch of names
+  beside pill-shaped bars: "Lets arrange the main color choices like this
+  to save space"); before that the names were under the strips. The combinations
   were stacked too until the circles took three to a row. In Toga's
   version this replaces the pack strips' two rows of two (owner,
   2026-11-13). A version with the combinations' names beside their strips

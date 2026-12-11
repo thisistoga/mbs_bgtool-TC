@@ -540,17 +540,26 @@
   white-space: nowrap;
 }
 
-/* Stacked tiles (the pack strips and the premade pairs; Toga, 2026-12-10): one to a row, the name under the strip and
-   left-aligned, closer to its own strip than to the next one. */
+/* Stacked tiles (the pack strips; Toga's sketch, 2026-12-10, "to save space"): one to a row, the name at the left in
+   the size of a slider's name, all names in one column, and the strip at the right with round ends. */
 .tool-tiles[data-stacked] {
-  --name-gap: 6px;
+  --tile-height: 22px;
 }
 
-.tool-tiles[data-stacked] .tool-tiles-options {
-  gap: 10px;
+.tool-tiles[data-stacked] .tool-tile {
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+}
+
+.tool-tiles[data-stacked] .tool-tile-face {
+  border-radius: 999px;
 }
 
 .tool-tiles[data-stacked] .tool-tile > .tool-tile-label {
+  order: -1;
+  font-size: 13px;
+  line-height: 16px;
   text-align: left;
 }
 
