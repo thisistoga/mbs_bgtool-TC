@@ -91,8 +91,9 @@ export function PackPicker({ value, onChange }: { value: PackId; onChange: (pack
 }
 
 /**
- * The pack's premade pairs between its strips and the color sliders, two to a row like the strips, after "All colors"
- * (Toga, 2026-12-10). Each tile is a strip of the colors the option turns on, in hue order, as wide as their percents.
+ * The pack's premade pairs between its strips and the color sliders, after "All colors" (Toga, 2026-12-10), one to a
+ * row with its name beside it ("stack the color choices, instead of the grid layout"). Each tile is a strip of the
+ * colors the option turns on, in hue order, as wide as their percents.
  * The ringed tile is the one whose colors are on (`shownOption`); none is ringed for any other set of colors.
  */
 export function PairPicker({ pack: packId, mix, onChange }: { pack: PackId; mix: ColorMix; onChange: (mix: ColorMix) => void }) {
@@ -103,7 +104,7 @@ export function PairPicker({ pack: packId, mix, onChange }: { pack: PackId; mix:
       label="Combination"
       path={PAIR_PATH}
       kind="swatch"
-      columns={2}
+      stacked
       options={options}
       value={shownOption(packId, mix)}
       onChange={(name) => onChange(optionMix(packId, name))}

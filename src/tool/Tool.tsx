@@ -40,6 +40,7 @@ import { timelineKey } from './motionTimeline'
 import { CHOICE_PATH, shownChoice, type MoodChoice } from './moodChoices'
 import { ChoicePicker, FilterPicker, MoodPicker, PackPicker, PairPicker } from './panelPickers'
 import { Preview } from './Preview'
+import { Refine } from './Refine'
 import { copyText, LINK_COPIED, LINK_NOT_COPIED, shareLink } from './share'
 import { SizeFields } from './SizeFields'
 import { customMix, frameSize, isMoodId, parseQuery, randomSeed, sceneLook, toQuery, type FormatChoice, type SearchParams, type ToolState } from './state'
@@ -470,13 +471,15 @@ export function Tool({ searchParams }: { searchParams: SearchParams }) {
             {
               paths: MIX_PATHS,
               node: (
-                <MixControl
-                  pack={getPack(pack)}
-                  mix={mix}
-                  onChange={(next) => setValue(MIX_DIAL_KEY, mixPanelValue(next))}
-                  onDragging={pictureMix.setDragging}
-                  disabled={light ? lightGroundIndex(getPack(pack)) : undefined}
-                />
+                <Refine>
+                  <MixControl
+                    pack={getPack(pack)}
+                    mix={mix}
+                    onChange={(next) => setValue(MIX_DIAL_KEY, mixPanelValue(next))}
+                    onDragging={pictureMix.setDragging}
+                    disabled={light ? lightGroundIndex(getPack(pack)) : undefined}
+                  />
+                </Refine>
               ),
               replace: true,
               card: 'colors',

@@ -55,13 +55,16 @@ interface TilePickerProps<T extends string> {
   info?: ReactNode
   /** Tiles per row; all of them in one row when left out. */
   columns?: number
+  /** One tile per row with its name beside the face instead of under it. */
+  stacked?: boolean
 }
 
 /**
  * A panel choice drawn as rows of named tiles, the chosen one ringed. A radio group: the arrow keys move the choice,
  * and Tab reaches the chosen tile only, or the first while none is chosen.
  */
-export function TilePicker<T extends string>({ label, path, kind, options, value, onChange, tile, info, columns = options.length }: TilePickerProps<T>) {
+export function TilePicker<T extends string>({ label, path, kind, options, value, onChange, tile, info, columns: perRow, stacked }: TilePickerProps<T>) {
+  const columns = stacked ? 1 : (perRow ?? options.length)
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
   const chosen = options.find((option) => option.value === value)
   const reached = chosen ?? options[0]
@@ -75,7 +78,7 @@ export function TilePicker<T extends string>({ label, path, kind, options, value
   }
 
   return (
-    <div className="tool-tiles" data-kind={kind} role="radiogroup" aria-label={label}>
+    <div className="tool-tiles" data-kind={kind} data-stacked={stacked || undefined} role="radiogroup" aria-label={label}>
       <div className="tool-tiles-head">
         <span className="dialkit-select-label" aria-hidden="true">
           {label}

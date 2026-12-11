@@ -437,9 +437,11 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   to simplify the choices people make": pick a pack, pick a premade
   combination, then "make very minor adjustments" with the sliders). The
   tiles are "All colors", which sets the pack's default mix, then three
-  pairs, two to a row like the pack strips, each a strip of its colors as
-  wide as their percents (`COLOR_PAIRS` in `src/tool/colorPairs.ts`,
-  `PairPicker` in `src/tool/panelPickers.tsx`). Picking a pair turns the
+  pairs, one to a row with the name beside the strip (Toga, 2026-12-10:
+  "stack the color choices, instead of the grid layout"; they were two to
+  a row at first), each a strip of its colors as wide as their percents
+  (`COLOR_PAIRS` in `src/tool/colorPairs.ts`, `PairPicker` in
+  `src/tool/panelPickers.tsx`). The pack strips stay two rows of two. Picking a pair turns the
   pack's other colors off and sets the two at the pair's percents. A
   pair's ring shows while exactly its two colors are on, whatever their
   percents, so it stays through slider moves; "All colors" is ringed
@@ -452,6 +454,12 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   panel's mix, but the picture leaves the ground out and brings another
   color back, so the sliders then show colors the ringed pair doesn't
   name; this is not solved.
+- The color sliders sit under a row named "Refine" that shows and hides
+  them (Toga, 2026-12-10: "make a show/hide for the sliders and call it
+  'refine' for now"). They are hidden when the page loads, and the row
+  keeps its state through pack and pair changes (`src/tool/Refine.tsx`).
+  The Light mode toggle stays outside it, always shown for Primary and
+  Atmospheric. The name is a working name.
 - Motion: a timeline and a path (owner, 2026-11-30: "for motion i think
   we need a timeline and path", and "we can keep the path that was drawn
   for the bg"). They replace the Play row under Shuffle that the owner

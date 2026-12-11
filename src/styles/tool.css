@@ -540,6 +540,61 @@
   white-space: nowrap;
 }
 
+/* Stacked tiles (the premade pairs): one to a row, the name beside the strip, all names starting at the same place. */
+.tool-tiles[data-stacked] .tool-tile {
+  grid-template-columns: minmax(0, 1fr) 96px;
+  align-items: center;
+  column-gap: 10px;
+}
+
+.tool-tiles[data-stacked] .tool-tile > .tool-tile-label {
+  text-align: left;
+}
+
+/* Refine (Toga, 2026-12-10): a row that shows and hides the color sliders, drawn like a step title's button in the
+   size and color of a card's title. */
+.tool-refine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+}
+
+.tool-refine-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 2px 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--dial-text-label);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.tool-refine-toggle:focus-visible {
+  outline-color: var(--dial-text-primary);
+}
+
+.tool-refine-toggle:hover .tool-step-chevron {
+  opacity: 1;
+}
+
+.tool-refine-toggle[aria-expanded='false'] .tool-step-chevron {
+  transform: rotate(-90deg);
+}
+
+.tool-refine-body[hidden] {
+  display: none;
+}
+
 /* The color percentages (MixControl), under the pack strips: DialKit's sliders, one per pack color, as far apart as
    DialKit's controls in a folder, or as the card's parts where the panel is shorter. */
 .tool-mix {
