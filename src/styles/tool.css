@@ -1092,3 +1092,152 @@
     overflow-y: auto;
   }
 }
+
+/*
+ * Toga's panel layout (2026-12-10, from the Figma frame "Select", node 4:334: "the type to be smaller", "a lot more
+ * padding and spacing, as things feel a bit cramped"). The pack strips and the Mood pictures sit on the panel itself;
+ * the options under them are in a card with round corners; a thin line parts the steps. These rules come last, so
+ * they hold at every panel height, and the panel scrolls where it is too short for them.
+ */
+.tool-panel {
+  --step-gap: 30px;
+  --block-gap: 15px;
+  --title-gap: 20px;
+}
+
+.tool-step:not(:first-child) {
+  margin-inline: -12px;
+  padding: 22px 12px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.tool-step-title {
+  padding-inline: 4px;
+}
+
+.tool-card {
+  --card-gap: 10px;
+  --card-bottom: 10px;
+  border-radius: 17px;
+  background: #212225;
+}
+
+.tool-card > .tool-tiles {
+  gap: 14px;
+  padding: 9px 12px 0;
+}
+
+.tool-card > .tool-tiles[data-kind='icon'] {
+  padding: 12px 12px 4px;
+}
+
+/* A card's title: small and white, as in the frame. */
+.tool-card .tool-tiles-head > .dialkit-select-label {
+  color: var(--dial-text-primary);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* Tiles on the panel itself (the pack strips, the Mood pictures): no surface behind them. */
+.tool-step-body > .tool-tiles {
+  padding: 0 6px;
+  border-radius: 0;
+  background: none;
+}
+
+.tool-tile-label {
+  font-size: 9px;
+}
+
+.tool-tile > .tool-tile-label {
+  line-height: 11px;
+}
+
+/* The pack strips: each as wide as the panel's column and 20px high, its name centered under it; the ring sits 5px
+   out, one pixel wide, and the name clears it. */
+.tool-tiles[data-stacked] {
+  --tile-height: 20px;
+  --name-gap: 10px;
+}
+
+.tool-tiles[data-stacked] .tool-tiles-options {
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.tool-tiles[data-stacked] .tool-tile {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tool-tiles[data-stacked] .tool-tile-face {
+  outline-width: 1px;
+  outline-offset: 5px;
+}
+
+.tool-tiles[data-stacked] .tool-tile > .tool-tile-label {
+  order: 0;
+  font-size: 9px;
+  line-height: 11px;
+  text-align: center;
+}
+
+/* Combinations: the title centered, the info icon at the right of its row, no line over it. */
+.tool-tiles[data-kind='dot'] .tool-tiles-head {
+  position: relative;
+  justify-content: center;
+}
+
+.tool-tiles[data-kind='dot'] .tool-tiles-head > .tool-info {
+  position: absolute;
+  right: 0;
+}
+
+.tool-tiles[data-kind='dot'] .tool-tiles-options {
+  gap: 14px 8px;
+}
+
+.tool-tiles[data-divided]::before {
+  content: none;
+}
+
+.tool-refine {
+  margin-top: 12px;
+}
+
+.tool-refine-toggle {
+  padding: 2px;
+  font-size: 11px;
+  line-height: 20px;
+}
+
+/* The Mood pictures: taller than wide, 10px apart. */
+.tool-tiles[data-tall] {
+  --tile-height: 110px;
+  --name-gap: 7px;
+}
+
+.tool-tiles[data-tall] .tool-tiles-options {
+  gap: 10px;
+}
+
+.tool-tiles[data-tall] .tool-tile-face {
+  border-radius: 8px;
+}
+
+/* A button in a card (Shuffle, Export, Share): round corners, a little lighter than the card, 33px high. */
+.tool-panel .tool-card > .dialkit-button {
+  height: 33px;
+  margin-inline: 7px;
+  border-radius: 10px;
+  background: #303030;
+  color: var(--dial-text-primary);
+  font-size: 12px;
+}
+
+.tool-panel .tool-card > .dialkit-button:hover {
+  background: #3a3a3a;
+}
+
+.tool-card > :first-child:not(.tool-tiles) {
+  margin-top: 10px;
+}

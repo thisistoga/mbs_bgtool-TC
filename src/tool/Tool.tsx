@@ -454,7 +454,6 @@ export function Tool({ searchParams }: { searchParams: SearchParams }) {
               paths: PACK_PATHS,
               node: <PackPicker value={pack} onChange={choosePack} />,
               replace: true,
-              card: 'colors',
               step: '1. Pick a color pack',
             },
             {
@@ -483,7 +482,6 @@ export function Tool({ searchParams }: { searchParams: SearchParams }) {
               paths: MOOD_PATHS,
               node: <MoodPicker value={mood} onChange={(next) => setValue('mood', next)} />,
               replace: true,
-              card: 'mood',
               step: '2. Pick a mood',
             },
             {

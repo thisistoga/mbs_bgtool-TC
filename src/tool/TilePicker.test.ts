@@ -52,7 +52,7 @@ describe('panel tiles', () => {
     expect(packs).not.toContain('tool-tiles-head')
     expect(packs).toContain('role="radiogroup" aria-label="Colors"')
     const html = renderToStaticMarkup(createElement(PairPicker, { pack: 'bold', mix: defaultMix(getPack('bold')), onChange: () => {} }))
-    expect(html).toMatch(/<div class="tool-tiles-head"><span class="dialkit-select-label" aria-hidden="true">Combination<\/span><button type="button" class="tool-info" aria-label="About colors" aria-describedby="[^"]+-text">/)
+    expect(html).toMatch(/<div class="tool-tiles-head"><span class="dialkit-select-label" aria-hidden="true">Combinations<\/span><button type="button" class="tool-info" aria-label="About colors" aria-describedby="[^"]+-text">/)
     expect(renderToStaticMarkup(createElement(FilterPicker, { value: 'none', onChange: () => {} }))).not.toContain('tool-info')
   })
 
@@ -79,8 +79,8 @@ describe('panel tiles', () => {
   it("show a mood's options as pictures under its title, each name under its picture, and nothing in Rush", () => {
     const choice = (mood: MoodId, value: MoodChoice | null) => renderToStaticMarkup(createElement(ChoicePicker, { mood, value, onChange: () => {} }))
     for (const [mood, title] of [
-      ['contour', 'Shape'],
-      ['sunset', 'Position'],
+      ['contour', 'Pick a shape'],
+      ['sunset', 'Pick a position'],
     ] as const) {
       const html = choice(mood, null)
       const names = (MOOD_CHOICES[mood] ?? []).map((option) => option.name)

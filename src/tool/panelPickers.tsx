@@ -36,6 +36,7 @@ export function MoodPicker({ value, onChange }: { value: MoodId; onChange: (mood
     <TilePicker
       label="Mood"
       untitled
+      tall
       path="mood"
       kind="picture"
       options={MOOD_OPTIONS}
@@ -57,7 +58,7 @@ export function ChoicePicker({ mood, value, onChange }: { mood: MoodId; value: M
   const indexOf = (name: string) => choices.findIndex((choice) => choice.name === name)
   return (
     <TilePicker
-      label={title}
+      label={`Pick a ${title.toLowerCase()}`}
       path={CHOICE_PATH}
       kind="picture"
       options={choices.map((choice) => ({ value: choice.name, label: choice.name }))}
@@ -117,7 +118,7 @@ export function PairPicker({ pack: packId, mix, onChange }: { pack: PackId; mix:
   const options = optionNames(packId).map((name) => ({ value: name, label: name }))
   return (
     <TilePicker
-      label="Combination"
+      label="Combinations"
       path={PAIR_PATH}
       kind="dot"
       columns={3}

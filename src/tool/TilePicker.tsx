@@ -62,13 +62,15 @@ interface TilePickerProps<T extends string> {
   divided?: boolean
   /** No title row: the label is only the group's name for screen readers. */
   untitled?: boolean
+  /** Faces taller than wide (the Mood pictures). */
+  tall?: boolean
 }
 
 /**
  * A panel choice drawn as rows of named tiles, the chosen one ringed. A radio group: the arrow keys move the choice,
  * and Tab reaches the chosen tile only, or the first while none is chosen.
  */
-export function TilePicker<T extends string>({ label, path, kind, options, value, onChange, tile, info, columns: perRow, stacked, divided, untitled }: TilePickerProps<T>) {
+export function TilePicker<T extends string>({ label, path, kind, options, value, onChange, tile, info, columns: perRow, stacked, divided, untitled, tall }: TilePickerProps<T>) {
   const columns = stacked ? 1 : (perRow ?? options.length)
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
   const chosen = options.find((option) => option.value === value)
@@ -83,7 +85,7 @@ export function TilePicker<T extends string>({ label, path, kind, options, value
   }
 
   return (
-    <div className="tool-tiles" data-kind={kind} data-stacked={stacked || undefined} data-divided={divided || undefined} role="radiogroup" aria-label={label}>
+    <div className="tool-tiles" data-kind={kind} data-stacked={stacked || undefined} data-divided={divided || undefined} data-tall={tall || undefined} role="radiogroup" aria-label={label}>
       {!untitled && (
         <div className="tool-tiles-head">
           <span className="dialkit-select-label" aria-hidden="true">

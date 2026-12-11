@@ -501,6 +501,28 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   panel's mix, but the picture leaves the ground out and brings another
   color back, so the sliders then show colors the ringed pair doesn't
   name; this is not solved.
+- The panel's layout follows Toga's Figma frame "Select" (file
+  CVBJn9E9ZW58Gn5yHgm80x, node 4:334; Toga, 2026-12-10: "we generally
+  want the type to be smaller", "a lot more padding and spacing, as
+  things feel a bit cramped", "use this Figma frame as an example").
+  The rules are the last block of `src/styles/tool.css`. The pack strips
+  and the Mood pictures sit on the panel itself, not in a card. Each
+  pack strip is as wide as the column and 20px high, its name centered
+  under it at 9px, and the chosen one has a 1px ring 5px out; this
+  replaces the names at the left of the strips. A card with 17px corners
+  holds "Combinations" (title centered, names at 9px) and the row that
+  shows the sliders, now reading "Adjust the combination" in place of
+  "Refine". The Mood pictures are 110px high, taller than wide. A second
+  card holds "Pick a shape" or "Pick a position" (in place of "Shape"
+  and "Position"; the MCP server's words are unchanged) and Shuffle.
+  Buttons in a card are 33px high with 10px corners. A thin line parts
+  the steps, 30px under one and 22px over the next title. The frame's
+  names under the circles are 8px; the tool uses 9px. The frame draws
+  the shape options as circles and has no steps 3 and 4; the tool keeps
+  the option pictures and gives steps 3 and 4 the same cards, buttons
+  and spacing. The panel is taller than before and scrolls in a short
+  window; the rules that made it smaller in a short window no longer
+  change the spacing.
 - The color sliders sit under a row named "Refine" that shows and hides
   them (Toga, 2026-12-10: "make a show/hide for the sliders and call it
   'refine' for now"). They are hidden when the page loads, and the row
