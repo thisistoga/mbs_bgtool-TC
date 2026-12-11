@@ -1105,6 +1105,11 @@
   --title-gap: 20px;
 }
 
+/* Room over the first step's title (Toga, 2026-12-10: "need much more padding from the top"). */
+.tool-panel.dial-column .dialkit-panel-inline {
+  padding-top: 36px;
+}
+
 .tool-step:not(:first-child) {
   margin-inline: -12px;
   padding: 22px 12px 0;
