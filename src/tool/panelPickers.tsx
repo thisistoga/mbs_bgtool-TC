@@ -93,10 +93,10 @@ export function PackPicker({ value, onChange }: { value: PackId; onChange: (pack
 
 /**
  * The pack's premade pairs between its strips and the color sliders, after "All colors" in Primary and Atmospheric
- * (Toga, 2026-12-10; Bold and Elemental have no "All colors"), one to a
- * row with its name under it, left-aligned, like the pack strips, and a thin line between the two groups. Each tile is
- * a strip of the colors the option turns on, in hue order, as wide as their percents.
- * The ringed tile is the one whose colors are on (`shownOption`); none is ringed for any other set of colors.
+ * (Toga, 2026-12-10; Bold and Elemental have no "All colors"), with a thin line between the two groups. Each option is
+ * a row: its name at the left and, at the right, a circle split top to bottom into equal parts, one for each color the
+ * option turns on, in hue order (Toga's sketch of 2026-12-10, a name beside a circle in two halves: "lets treat the
+ * combination options like this"). The circle takes the ring.
  */
 export function PairPicker({ pack: packId, mix, onChange }: { pack: PackId; mix: ColorMix; onChange: (mix: ColorMix) => void }) {
   const pack = getPack(packId)
@@ -105,7 +105,7 @@ export function PairPicker({ pack: packId, mix, onChange }: { pack: PackId; mix:
     <TilePicker
       label="Combination"
       path={PAIR_PATH}
-      kind="swatch"
+      kind="dot"
       stacked
       divided
       options={options}
@@ -115,7 +115,7 @@ export function PairPicker({ pack: packId, mix, onChange }: { pack: PackId; mix:
         const shares = optionMix(packId, option.value).shares
         return hueOrder(pack)
           .filter((index) => shares[index] > 0)
-          .map((index) => <span key={pack.colors[index].hex} style={{ background: pack.colors[index].hex, flexGrow: shares[index] * 100 }} />)
+          .map((index) => <span key={pack.colors[index].hex} style={{ background: pack.colors[index].hex }} />)
       }}
     />
   )
