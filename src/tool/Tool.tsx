@@ -358,7 +358,7 @@ export function Tool({ searchParams }: { searchParams: SearchParams }) {
 
   const shuffleButton = (
     <button type="button" className="dialkit-button" onClick={shuffle}>
-      Shuffle
+      Randomized Position
     </button>
   )
 

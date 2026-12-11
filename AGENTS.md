@@ -538,6 +538,10 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   (`bandShares` in `src/light/color/stageCarry.ts`;
   `scripts/light/two-color-sheet.mjs` renders the before-and-after
   sheet).
+- The Shuffle button reads "Randomized Position" in every mood (Toga,
+  2026-12-10: "Change the shuffle button label to be 'Randomized
+  Position'"). It does what Shuffle did; the notes here and the code
+  still call it Shuffle.
 - Each color slider has a switch at its right that turns the color off
   and on (Toga, 2026-12-10: "next to each color in the adjust
   combination section, I'd like to be able to quickly turn a color on
