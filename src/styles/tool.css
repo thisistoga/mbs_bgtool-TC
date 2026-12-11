@@ -597,6 +597,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--card-gap);
+  /* More room over the row than the card's gap, so it reads apart from the combinations' names (Toga, 2026-12-10). */
+  margin-top: 10px;
 }
 
 .tool-refine-toggle {
