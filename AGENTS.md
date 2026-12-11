@@ -560,6 +560,10 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
 - Elemental has a fifth combination of three colors, "Sand, Blue &
   Lime" (Toga, 2026-12-11: "add sand, blue, and lime as a combination"),
   at Tan 35, Meta Blue 40 and Lime 25, a guess.
+- Elemental has a sixth combination, "Sand, Blue & Plum" (Toga,
+  2026-12-11: "also add tan, blue, plum as a combo"), at Tan 35, Meta
+  Blue 40 and Plum 25, a guess. Saffron disallows Tan next to Meta Blue
+  and next to Plum, so no order of these three avoids a disallowed pair.
 - Meta Blue is the first color in every pack strip, then the pack's
   other colors in the pack's order (Toga, 2026-12-11: "for all the color
   pack colors, blue should be the first color in each of those strips").

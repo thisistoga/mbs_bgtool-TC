@@ -34,6 +34,8 @@ export const COLOR_PAIRS: Readonly<Record<PackId, readonly ColorPair[]>> = {
     { name: 'Sand & Blue', colors: [['Tan', 50], ['Meta Blue', 50]] },
     // Toga, 2026-12-11: "add sand, blue, and lime as a combination".
     { name: 'Sand, Blue & Lime', colors: [['Tan', 35], ['Meta Blue', 40], ['Lime', 25]] },
+    // Toga, 2026-12-11: "also add tan, blue, plum as a combo". Saffron disallows Tan next to Meta Blue and to Plum.
+    { name: 'Sand, Blue & Plum', colors: [['Tan', 35], ['Meta Blue', 40], ['Plum', 25]] },
   ],
   atmospheric: [
     { name: 'Blue & Ice', colors: [['Meta Blue', 60], ['Ice', 40]] },
