@@ -230,7 +230,10 @@ vec3 mixLightShades(vec3 c, float w[5], float yE, float near[5]) {
 // it is.
 uniform float uMixSoften;
 uniform float uMixSoftenFloor;
+// The color with no shadow at all (Bold's Yellow in Sunrise), or -1: it is never drawn under its swatch's light.
+uniform float uMixSoftenFull;
 float softenLight(float l, int k) {
+  if (uMixSoftenFull >= 0.0 && k == int(uMixSoftenFull + 0.5)) return max(l, pow(max(uMixField[k].z, 0.0), 1.0 / 3.0));
   float floorL = uMixSoftenFloor * pow(max(uMixField[k].z, 0.0), 1.0 / 3.0);
   return l + uMixSoften * max(floorL - l, 0.0) * smoothstep(${SOFTEN_FROM[0].toFixed(3)}, ${SOFTEN_FROM[1].toFixed(3)}, l);
 }

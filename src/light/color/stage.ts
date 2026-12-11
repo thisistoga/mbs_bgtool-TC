@@ -595,11 +595,14 @@ export function prepareColorStage(input: ColorStageInput): PreparedColorStage | 
   const boldSoften = sunrise && pack.id === 'bold'
   const soften = boldSoften ? SOFTEN_BOLD : sunrise && solved.colors.length <= 2 ? 1 : 0
   const softenFloor = boldSoften ? 1 : SOFTEN_FLOOR
+  // Bold's Yellow has no shadow at all in Sunrise (Toga, 2026-12-11: "whenever yellow is present in bold, it gets no
+  // shadow at all, so it's pure hex").
+  const softenFull = boldSoften ? solved.colors.findIndex((c) => c.hex.toLowerCase() === '#ffd61e') : -1
   const textures = { ...fieldTextures(input.gpu, grid, solved.values), uMixRamps: rampTexture(input.gpu, solved.colors, grid, solved, pack.id, noWhite) }
   return {
     chunk: COLOR_STAGE_GLSL,
     // The engine's glow reads the colors' dim paths with these, so a glow fades through the same colors as its light.
-    uniforms: { ...stageUniforms(solved), uMixBridgeSize: [grid.width, grid.height], ...glowDimUniforms(stageDimPaths(solved.colors)), ...lightModeUniforms(pack, level, solved.colors, lightRangeGrid), ...noWhiteUniforms(solved.colors, noWhite, peakSeen), uMixSoften: soften, uMixSoftenFloor: softenFloor },
+    uniforms: { ...stageUniforms(solved), uMixBridgeSize: [grid.width, grid.height], ...glowDimUniforms(stageDimPaths(solved.colors)), ...lightModeUniforms(pack, level, solved.colors, lightRangeGrid), ...noWhiteUniforms(solved.colors, noWhite, peakSeen), uMixSoften: soften, uMixSoftenFloor: softenFloor, uMixSoftenFull: softenFull },
     textures,
     release() {
       for (const target of Object.values(textures)) input.gpu.release(target)

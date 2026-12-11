@@ -594,6 +594,14 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   packs, Contour and Rush draw as before (`SOFTEN_BOLD` in
   `src/light/color/stageGlsl.ts`, `uMixSoftenFloor` in
   `src/light/color/stage.ts`).
+- Bold's Yellow has no shadow at all in Sunrise (Toga, 2026-12-11: "can
+  we make a rule that whenever yellow is present in bold, it gets no
+  shadow at all, so it's pure hex?"). Yellow is never drawn under its
+  own swatch's light, in any Bold mix, and this rise does not fade out
+  toward black. Light brighter than the swatch still draws as paler
+  yellow and cream. Yellow alone is then a nearly flat yellow field.
+  Bold's other colors keep the 90% rule above (`uMixSoftenFull` in
+  `src/light/color/stage.ts` and `src/light/color/stageGlsl.ts`).
 - The color sliders sit under a row named "Refine" that shows and hides
   them (Toga, 2026-12-10: "make a show/hide for the sliders and call it
   'refine' for now"). They are hidden when the page loads, and the row
