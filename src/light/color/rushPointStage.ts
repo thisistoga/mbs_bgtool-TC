@@ -20,17 +20,17 @@ type Lab = [number, number, number]
 
 const MAX_STOPS = 5
 /** How far under and over its swatch (Oklab L) a color's deepest and palest streaks go; a light color goes less deep, so Yellow stays yellow. */
-const DEEPER = 0.17
+const DEEPER = 0.3
 const DEEPER_LIGHT = 0.07
-const PALER = 0.13
-/** The palest any streak goes, so white type reads over it; a color lighter than this keeps its swatch. */
-const PALE_TOP = 0.9
+const PALER = 0.16
+/** The palest any patch goes: a light shade of its color, not white. A color lighter than this keeps its swatch. */
+export const PALE_TOP = 0.94
 /** The glow over the vanishing point: this far over the lightest color on, and how much of it shows. */
 const GLOW_OVER = 0.16
 const GLOW_SHARE = 0.88
 /** A blend between two colors is at most this wide (place units) to each side of their boundary, and at least this. */
-const BLEND_MOST = 0.1
-const BLEND_LEAST = 0.022
+const BLEND_MOST = 0.17
+const BLEND_LEAST = 0.04
 
 const labOf = (hex: string): Lab => linearToOklab(hexToLinear(hex)) as Lab
 
@@ -84,7 +84,7 @@ export function rushPointTable(pack: ColorPack, mix: ColorMix, ground: Lab | nul
   const mid = swatch.map((lab) => toGround(lab, 0.5))
   const deep = hexes.map((hex, i) => {
     if (ground) return swatch[i]
-    const light = Math.min(1, Math.max(0, (mid[i][0] - 0.62) / 0.2))
+    const light = Math.min(1, Math.max(0, (mid[i][0] - 0.5) / 0.2))
     return shade(hex, pack.id, Math.max(0.1, mid[i][0] - (DEEPER + (DEEPER_LIGHT - DEEPER) * light)))
   })
   const pale = hexes.map((hex, i): Lab => {
@@ -94,7 +94,7 @@ export function rushPointTable(pack: ColorPack, mix: ColorMix, ground: Lab | nul
   const bounds: number[] = []
   let sum = 0
   for (let i = 0; i < shares.length - 1; i++) bounds.push((sum += shares[i]))
-  const halfWidths = bounds.map((_, i) => Math.max(BLEND_LEAST, Math.min(BLEND_MOST, 0.45 * Math.min(shares[i], shares[i + 1]))))
+  const halfWidths = bounds.map((_, i) => Math.max(BLEND_LEAST, Math.min(BLEND_MOST, 0.7 * Math.min(shares[i], shares[i + 1]))))
   let lightest = 0
   mid.forEach((lab, i) => {
     if (lab[0] > mid[lightest][0]) lightest = i
@@ -129,8 +129,9 @@ vec3 colorStage(vec2 uv, vec3 radiance) {
   float tone = clamp(radiance.g * 2.0 - 1.0, -1.0, 1.0);
   float glow = clamp(radiance.b, 0.0, 1.0);
 
-  // Round the vanishing point the blends widen, so the colors meet there softly and not in sharp tips.
-  vec4 hw = uRpHalfW * (1.0 + 4.0 * glow);
+  // Round the vanishing point the blends widen, so the colors meet there softly and not in sharp tips. Elsewhere a
+  // blend is wider in the shadows and tighter in the light, so the edges change softness along their length.
+  vec4 hw = uRpHalfW * (1.0 + 4.0 * glow) * mix(1.7, 0.55, radiance.g);
   vec3 lab = rpShade(0, tone);
   if (uRpCount >= 2) lab = mix(lab, rpShade(1, tone), rpEase((place - (uRpBounds.x - hw.x)) / max(2.0 * hw.x, 1e-4)));
   if (uRpCount >= 3) lab = mix(lab, rpShade(2, tone), rpEase((place - (uRpBounds.y - hw.y)) / max(2.0 * hw.y, 1e-4)));

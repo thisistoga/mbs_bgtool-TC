@@ -51,6 +51,23 @@ const SETS = {
     headline: true,
     views: [0, 1, 3, 4, 5, 7, 8, 10].map((m, i) => [`${MIXES[m][0]}, seed ${i + 1}`, `${MIXES[m][1]}&seed=${i + 1}&format=16x9`]),
   },
+  tall: {
+    columns: 6,
+    views: [
+      ['Bold, all colors', 'pack=bold', 1],
+      ['Bold, all colors', 'pack=bold', 3],
+      ['Bold, all colors', 'pack=bold', 5],
+      ['Bold, all colors', 'pack=bold', 6],
+      ['Bold, even mix', 'pack=bold&mix=meta-blue:30,cyan:20,yellow:25,orange-red:25', 2],
+      ['Bold, even mix', 'pack=bold&mix=meta-blue:30,cyan:20,yellow:25,orange-red:25', 7],
+      ['Elemental, Sand, Lime, Blue & Plum', 'pack=elemental&mix=tan:20,lime:20,meta-blue:35,plum:25', 4],
+      ['Elemental, all colors', 'pack=elemental', 8],
+      ['Primary, all colors', 'pack=primary', 9],
+      ['Atmospheric, all colors', 'pack=atmospheric', 10],
+      ['Bold, Yellow & Orange', 'pack=bold&mix=yellow:50,orange-red:50', 11],
+      ['Bold, Blue & Cyan', 'pack=bold&mix=meta-blue:60,cyan:40', 12],
+    ].map(([name, query, seed]) => [`${name}, seed ${seed}`, `${query}&seed=${seed}&format=9x16`]),
+  },
   drags: {
     columns: 4,
     views: [

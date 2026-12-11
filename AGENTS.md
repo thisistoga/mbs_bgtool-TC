@@ -572,32 +572,45 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   especially when we add a bunch of different colors"). Rush is
   unchanged. The code ids are mood `rush2` and look `rush.point`
   (`src/light/recipes/rush/point.ts`, `src/light/color/rushPointStage.ts`).
-  - The picture is a blur toward one vanishing point. The colors that
-    are on are wedges of a fan round the point, in the pack's allowed
-    order (Saffron), each covering its slider share of the frame, and
-    they blend straight into each other with no dark or white between
-    them. Streaks run along the rays.
-  - A streak changes a color only within its own shades: a shadow in
-    Yellow is a deeper yellow, and no streak is paler than a light
-    shade of its color, so there is no white unless the pack's White or
-    Ice is on.
-  - Without a dragged line the point sits just outside the frame, at one
-    of eight places by seed (the four corners and the middles of the
-    four sides), so "Randomized Position" moves it. A dragged line
-    starts at the point and aims at the pack's other colors, with Meta
-    Blue round them; a longer line gives stronger streaks. With the
-    point inside the frame a soft glow in a light shade of the lightest
-    color covers the place where the rays meet, and the colors run down
-    both sides of the line.
-  - Changing the pack keeps the point and the streaks; the sliders
-    change only the colors' widths.
+  - Second version, the same day (Toga, with a photo of soft, out-of-focus
+    patches of color smeared by motion, with tapered ends, deep shadows
+    and a cream highlight: "not quite. can we try and get it closer to
+    this?"). The first version drew clean wedges from the point with
+    thin bright lines; it is commit e94249d. The photo is a visual
+    target only.
+  - The picture is soft patches of the pack's colors, smeared along the
+    rays to one vanishing point, with tapered ends where a patch stops.
+    The colors keep an overall order across the frame, in the pack's
+    allowed order (Saffron), and each covers its slider share of the
+    frame. Neighbours blend straight into each other, wider in the
+    shadows and tighter in the light.
+  - A second layer of patches, smeared the same way, moves a color
+    through its own shades. Meta Blue and the dark colors go deep (Meta
+    Blue to navy); the light colors barely darken, so a shadow in
+    Yellow is still yellow and Orange-red is not drawn as brown. The
+    palest a patch goes is a light shade of its color, not white,
+    unless the pack's White or Ice is on.
+  - Without a dragged line the point sits well outside the frame (0.3
+    to 0.8 of the short side past it), at one of eight places by seed
+    (the four corners and the middles of the four sides), so the rays
+    cross the frame as gentle arcs and "Randomized Position" moves
+    them. A dragged line starts at the point and aims at the pack's
+    other colors, with Meta Blue round them; a longer line gives longer
+    tapered ends. With the point inside the frame a soft glow in a
+    light shade of the lightest color covers the place where the rays
+    meet; this view is busier and less like the photo.
+  - The photo's grain is the Grain filter in step 3; it is not drawn
+    into the mood.
+  - Changing the pack keeps the point and the patches; the sliders
+    change only how much of the frame each color covers.
   - It works with the filters, the formats, Export, Export video and
-    the timeline (the streaks grow along the line). Light mode is a
+    the timeline (the tapered ends grow along the line). Light mode is a
     first pass: each color is drawn halfway to White or Ice.
   - The MCP server does not offer it. Its panel picture is
     `public/panel/rush-point.webp`, and a long name under a mood picture
     now wraps to a second line. `scripts/light/rush2-sheet.mjs` renders
-    its sheets (`--set packs`, `seeds`, `formats`, `type`, `drags`).
+    its sheets (`--set packs`, `seeds`, `tall`, `formats`, `type`,
+    `drags`).
   - Not decided: whether it replaces Rush, its name, and the point's
     default places.
 - The card over the circles is titled "Color mix", not "Combinations",

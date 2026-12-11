@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { defaultMix } from '../../color/mix'
 import { getPack, PACKS } from '../../color/packs'
-import { fanOrder, rushPointTable } from '../../color/rushPointStage'
+import { fanOrder, PALE_TOP, rushPointTable } from '../../color/rushPointStage'
 import { isSaffronAllowed } from '../../color/saffron'
-import { composePoint, fanCdf, FAN_STEPS, pointLayout } from './point'
+import { composePoint, fanField, FAN_STEPS, pointLayout } from './point'
 
 const FORMATS = [16 / 9, 9 / 16, 1, 4 / 5]
 
@@ -18,20 +18,22 @@ describe('Rush Part Two', () => {
     }
   })
 
-  it('starts the fan where a dragged line starts and points it along the line, faster for a longer line', () => {
+  it('puts the point where a dragged line starts and sweeps the colors round the line, faster for a longer line', () => {
     const short = pointLayout(3, 16 / 9, { from: [0.5, 0.5], to: [0.6, 0.5] })
     const long = pointLayout(3, 16 / 9, { from: [0.5, 0.5], to: [1, 0.5] })
     expect(short.point).toEqual([0, 0])
     expect(short.axis).toBeCloseTo(0)
+    expect(short.around).toBe(true)
+    expect(pointLayout(3, 16 / 9).around).toBe(false)
     expect(long.speed).toBeGreaterThan(short.speed)
     expect(pointLayout(3, 16 / 9, { from: [0.2, 0.8], to: [0.2, 0.1] }).axis).toBeCloseTo(-Math.PI / 2)
   })
 
-  it("reads a color's place from the share of the frame's area, from 0 at the axis to 1 behind it", () => {
+  it("reads a color's place from the share of the frame's area under it, from 0 to 1", () => {
     for (const aspect of FORMATS) {
       for (const seed of [1, 2, 5, 8, 40]) {
         for (const drag of [undefined, { from: [0.4, 0.6], to: [0.9, 0.3] }] as const) {
-          const cdf = fanCdf(pointLayout(seed, aspect, drag), aspect)
+          const { cdf } = fanField(pointLayout(seed, aspect, drag), seed, aspect)
           expect(cdf).toHaveLength(FAN_STEPS)
           expect(cdf[0]).toBe(0)
           expect(cdf[FAN_STEPS - 1]).toBeCloseTo(1)
@@ -41,10 +43,21 @@ describe('Rush Part Two', () => {
     }
   })
 
+  it('keeps the patches the same size across the rays in every format, in tables that repeat cleanly', () => {
+    for (const aspect of FORMATS) {
+      for (let seed = 1; seed <= 16; seed++) {
+        const { cells, rows } = pointLayout(seed, aspect)
+        expect(cells % 8).toBe(0)
+        expect(cells).toBeGreaterThanOrEqual(8)
+        expect(rows).toBeGreaterThan(0)
+      }
+    }
+  })
+
   it('keeps the design when the pack changes', () => {
     const design = (pack: string) => {
       const { params } = composePoint({ pack: getPack(pack as 'bold'), controls: { intensity: 0.5, softness: 0.5, mood: 0.5 }, seed: 7, aspect: 16 / 9 })
-      return [params.point, params.axis, params.bend, params.skew, params.cdf]
+      return [params.point, params.axis, params.bend, params.cells, params.cdf, params.patchTable]
     }
     expect(design('bold')).toEqual(design('elemental'))
   })
@@ -62,10 +75,10 @@ describe('Rush Part Two', () => {
     }
   })
 
-  it('keeps every streak under white, so white type reads over it, unless the color itself is lighter', () => {
+  it('keeps every patch a shade of its color and under white, unless the color itself is lighter', () => {
     for (const pack of PACKS) {
       const table = rushPointTable(pack, defaultMix(pack), null)
-      table.pale.forEach((lab, i) => expect(lab[0]).toBeLessThanOrEqual(Math.max(0.9, table.mid[i][0]) + 1e-6))
+      table.pale.forEach((lab, i) => expect(lab[0]).toBeLessThanOrEqual(Math.max(PALE_TOP, table.mid[i][0]) + 1e-6))
       table.deep.forEach((lab, i) => expect(lab[0]).toBeLessThanOrEqual(table.mid[i][0]))
     }
   })
