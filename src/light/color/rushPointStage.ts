@@ -39,6 +39,8 @@ const STREAK_DARK_UNDER = 0.38
 const STREAK_DARK_UNDER_LIGHT = 0.26
 const STREAK_DARK_OVER: [number, number] = [0.05, 0.14]
 const STREAK_SHARE = 0.92
+/** A white streak shows less of its white than a dark streak does of its dark, so it is a very light tint of the color under it, not pure white (Toga, 2026-12-11). */
+const STREAK_WHITE_SHARE = 0.6
 const BLEND_LEAST = 0.04
 
 const labOf = (hex: string): Lab => linearToOklab(hexToLinear(hex)) as Lab
@@ -141,6 +143,7 @@ uniform vec3 uRpWhite;
 uniform vec3 uRpDark;
 uniform vec2 uRpDarkOver;
 uniform float uRpStreakShare;
+uniform float uRpWhiteShare;
 
 float rpEase(float t) {
   t = clamp(t, 0.0, 1.0);
@@ -178,7 +181,7 @@ vec3 colorStage(vec2 uv, vec3 radiance) {
 
   // The white streaks show over every color. The dark ones show over the darker colors that are on and fade out
   // where they cross a light one, since a light color mixed toward a dark one goes grey or brown.
-  lab = mix(lab, uRpWhite, uRpStreakShare * rpEase(wide - 1.0));
+  lab = mix(lab, uRpWhite, uRpWhiteShare * rpEase(wide - 1.0));
   float overDark = 1.0 - smoothstep(uRpDarkOver.x, uRpDarkOver.y, swatchL);
   lab = mix(lab, uRpDark, uRpStreakShare * overDark * rpEase(-wide - 1.0));
   lab = mix(lab, uRpGlow, uRpGlowShare * glow);
@@ -222,6 +225,7 @@ export function prepareRushPointStage(
     uRpDark: table.dark,
     uRpDarkOver: table.darkOver,
     uRpStreakShare: STREAK_SHARE,
+    uRpWhiteShare: STREAK_WHITE_SHARE,
   }
   return {
     prepared: { chunk: RUSH_POINT_STAGE_GLSL, uniforms, textures: {}, release() {} },

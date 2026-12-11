@@ -615,7 +615,11 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
     where, so "Randomized Position" moves them, and the pack and the
     sliders don't. Each has a thin core and a faint wider edge, is
     strongest for part of its length, and fades toward the point. A
-    white streak goes to white over every color. A dark streak goes to
+    white streak is a very light tint of the color under it (pale blue
+    over Meta Blue, cream over Yellow), not pure white: it goes 60% of
+    the way from that color's pale shade to white (Toga, 2026-12-11:
+    "can you dim the white streaks a little so its not pure white";
+    `STREAK_WHITE_SHARE`). Before that it went 92% of the way. A dark streak goes to
     a very deep shade of the darkest color that is on (navy under Meta
     Blue, near-black under Near-black or Plum) and fades out where it
     crosses a color much lighter than that one, since Yellow or
@@ -623,7 +627,7 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
     colors on (Yellow with Orange-red) it is a deep red, not black.
     The streaks' area is taken from the colors under them, so shares
     are off by a little. A white streak that crosses the sample
-    headline makes those letters hard to read. With the point dragged
+    headline makes those letters a little harder to read. With the point dragged
     into the frame each streak keeps to one side of the line (`streaks`
     in `src/light/recipes/rush/point.ts`; `uRpWhite`, `uRpDark` in
     `src/light/color/rushPointStage.ts`).
