@@ -48,8 +48,9 @@ export function MoodPicker({ value, onChange }: { value: MoodId; onChange: (mood
 }
 
 /**
- * The mood's three options under the Mood tiles, each a picture of what it sets; nothing in Rush. No tile is ringed
- * while the picture shows none of them (`shownChoice`).
+ * The mood's picture options under the Mood tiles, each a picture of what it sets; nothing in Rush. No tile is ringed
+ * while the picture shows none of them (`shownChoice`). Laid out in a single row so Step 4 stays visible without
+ * scrolling at 1440x900.
  */
 export function ChoicePicker({ mood, value, onChange }: { mood: MoodId; value: MoodChoice | null; onChange: (choice: MoodChoice) => void }) {
   const choices = MOOD_CHOICES[mood]

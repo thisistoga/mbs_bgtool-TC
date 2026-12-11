@@ -1,13 +1,14 @@
-import { clampTime, TIMELINE_SECONDS } from './motionTimeline'
+import { clampDuration, clampTime, TIMELINE_SECONDS } from './motionTimeline'
 
 export interface Playhead {
-  /** Seconds from the timeline's start, 0 to TIMELINE_SECONDS. */
+  /** Seconds from the timeline's start, 0 to the current duration. */
   time: number
   playing: boolean
 }
 
 export interface TimelineClockOptions {
   onChange: (playhead: Playhead) => void
+  duration?: number
   now?: () => number
   requestFrame?: (callback: () => void) => number
   cancelFrame?: (id: number) => void
@@ -16,11 +17,12 @@ export interface TimelineClockOptions {
 /**
  * The timeline's playhead and its clock. The playhead starts at the end, where the picture is as drawn. Playing from
  * the end starts from the beginning, and playing from anywhere else goes on from there. While it plays the playhead
- * moves by the time since it started, once per animation frame, and it stops at the end. While the pace isn't known
+ * moves by the time since it started, once per animation frame, stopping at the end. While the pace isn't known
  * (`setReady(false)`), playing holds the playhead where it is and goes on from there once the pace is known.
  */
 export class TimelineClock {
-  private playhead: Playhead = { time: TIMELINE_SECONDS, playing: false }
+  private totalDuration: number
+  private playhead: Playhead
   private ready = true
   private frame = 0
   /** The clock's time and the playhead's when the playhead last started moving. */
@@ -31,6 +33,8 @@ export class TimelineClock {
   private readonly cancelFrame: (id: number) => void
 
   constructor(private readonly options: TimelineClockOptions) {
+    this.totalDuration = clampDuration(options.duration ?? TIMELINE_SECONDS)
+    this.playhead = { time: this.totalDuration, playing: false }
     this.now = options.now ?? (() => performance.now())
     this.requestFrame = options.requestFrame ?? ((callback) => requestAnimationFrame(callback))
     this.cancelFrame = options.cancelFrame ?? ((id) => cancelAnimationFrame(id))
@@ -44,9 +48,38 @@ export class TimelineClock {
     return this.playhead.playing
   }
 
+  get duration(): number {
+    return this.totalDuration
+  }
+
+  /** Updates the timeline's duration: if resting at the end, stays at the new end; otherwise clamps to [0, duration]. */
+  setDuration(seconds: number): void {
+    const next = clampDuration(seconds)
+    if (next === this.totalDuration) return
+    const wasAtEnd = !this.playhead.playing && this.playhead.time >= this.totalDuration - 1e-6
+    this.totalDuration = next
+    if (wasAtEnd) {
+      this.set({ time: next, playing: false })
+      return
+    }
+    if (this.playhead.playing) {
+      const liveTime = this.ready ? this.runFrom + (this.now() - this.runStart) / 1000 : this.playhead.time
+      if (liveTime >= next) {
+        this.cancel()
+        this.set({ time: next, playing: false })
+      } else {
+        this.runStart = this.now()
+        this.runFrom = liveTime
+      }
+      return
+    }
+    const clamped = clampTime(this.playhead.time, next)
+    if (clamped !== this.playhead.time) this.set({ time: clamped, playing: false })
+  }
+
   play(): void {
     if (this.playhead.playing) return
-    this.set({ time: this.playhead.time >= TIMELINE_SECONDS ? 0 : this.playhead.time, playing: true })
+    this.set({ time: this.playhead.time >= this.totalDuration ? 0 : this.playhead.time, playing: true })
     this.run()
   }
 
@@ -65,18 +98,18 @@ export class TimelineClock {
   /** Puts the playhead at `seconds` and stops it there: scrubbing and the arrow keys. */
   seek(seconds: number): void {
     this.cancel()
-    this.set({ time: clampTime(seconds), playing: false })
+    this.set({ time: clampTime(seconds, this.totalDuration), playing: false })
   }
 
   /** The playhead goes to the end and stops: the picture as drawn. */
   toEnd(): void {
-    this.seek(TIMELINE_SECONDS)
+    this.seek(this.totalDuration)
   }
 
   /** As `toEnd`, without calling `onChange`: for a hook that already shows the end after a change of its own. */
   halt(): void {
     this.cancel()
-    this.playhead = { time: TIMELINE_SECONDS, playing: false }
+    this.playhead = { time: this.totalDuration, playing: false }
   }
 
   setReady(ready: boolean): void {
@@ -101,8 +134,8 @@ export class TimelineClock {
     this.frame = 0
     if (!this.playhead.playing || !this.ready) return
     const time = this.runFrom + (this.now() - this.runStart) / 1000
-    if (time >= TIMELINE_SECONDS) {
-      this.set({ time: TIMELINE_SECONDS, playing: false })
+    if (time >= this.totalDuration) {
+      this.set({ time: this.totalDuration, playing: false })
       return
     }
     this.set({ time, playing: true })

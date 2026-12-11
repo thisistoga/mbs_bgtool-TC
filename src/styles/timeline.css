@@ -1,7 +1,9 @@
 /*
- * The timeline under the preview (owner, 2026-11-30, 2026-12-03 and 2026-12-06), across the stage within its padding:
- * the play and pause button, a square, then the track with its playhead filling the rest. Both are drawn like DialKit's
- * controls, in its dark theme values as the history uses them, since DialKit's variables only exist inside the panel.
+ * The motion timeline under the preview (owner, 2026-11-30, 2026-12-09, 2026-12-10 and 2026-12-11), across the stage
+ * within its padding, drawn like DialKit's controls in its dark theme values (no outer card or dark recessed trough):
+ * - Left: Play/Pause button.
+ * - Center: Single horizontal ruler track with second markers, sub-second ticks, and a vertical playhead needle.
+ * - Right: Inline numeric duration box matching SizeFields.
  */
 .tool-timeline {
   display: flex;
@@ -16,11 +18,11 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 28px;
+  width: 36px;
   height: 100%;
   padding: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.05);
   color: rgba(255, 255, 255, 0.95);
   cursor: pointer;
@@ -34,7 +36,7 @@
 }
 
 .tool-timeline-play:active {
-  background: rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .tool-timeline-play svg {
@@ -48,12 +50,17 @@
   flex: 1;
   min-width: 0;
   height: 100%;
-  border-radius: 6px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.05);
   cursor: pointer;
   touch-action: none;
   outline: 2px solid transparent;
   outline-offset: 2px;
+  transition: background 0.15s;
+}
+
+.tool-timeline-track:hover {
+  background: rgba(255, 255, 255, 0.075);
 }
 
 .tool-timeline-play:focus-visible,
@@ -61,35 +68,181 @@
   outline-color: rgba(255, 255, 255, 0.95);
 }
 
-.tool-timeline-fill {
+/* ── Time ruler & single horizontal rail ── */
+.tool-timeline-ruler {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tool-timeline-rail {
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  left: 14px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.tool-timeline-tick {
+  position: absolute;
+  bottom: 8px;
+  width: 1px;
+  transform: translateX(-0.5px);
+  pointer-events: none;
+}
+
+.tool-timeline-tick-major {
+  height: 9px;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.tool-timeline-tick-medium {
+  height: 5.5px;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.tool-timeline-tick-fine {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.tool-timeline-tick-label {
+  position: absolute;
+  bottom: 13px;
+  left: 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tool-timeline-tick-label-center {
+  transform: translateX(-50%);
+}
+
+.tool-timeline-tick-label-left {
+  transform: translateX(-2px);
+}
+
+.tool-timeline-tick-label-right {
+  transform: translateX(calc(-100% + 2px));
+}
+
+/* ── Playhead ── */
+.tool-timeline-playhead {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 0;
-  border-radius: 6px 0 0 6px;
-  background: rgba(255, 255, 255, 0.11);
+  width: 0;
   pointer-events: none;
-  transition: background 0.15s;
+  z-index: 4;
 }
 
-.tool-timeline-track:hover .tool-timeline-fill {
-  background: rgba(255, 255, 255, 0.15);
-}
-
-.tool-timeline-playhead {
+.tool-timeline-playhead-cap {
   position: absolute;
-  top: 50%;
-  width: 3px;
-  height: 16px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.95);
-  transform: translate(-50%, -50%);
+  top: 17px;
+  left: 0;
+  width: 8px;
+  height: 7px;
+  fill: rgba(255, 255, 255, 0.96);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+.tool-timeline-playhead-stem {
+  position: absolute;
+  top: 21px;
+  bottom: 4px;
+  left: -0.75px;
+  width: 1.5px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+/* Unobtrusive live time pill shown only while actively scrubbing. */
+.tool-timeline-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  padding: 2px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 5px;
+  background: #212121;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 15px;
+  white-space: nowrap;
+  transform: translateX(-50%);
   pointer-events: none;
+  z-index: 10;
+}
+
+/* ── Right duration numeric field (matches DialKit / SizeFields) ── */
+.tool-timeline-duration {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 56px;
+  height: 100%;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  cursor: text;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition:
+    background 0.15s,
+    outline-color 0.15s;
+}
+
+.tool-timeline-duration:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tool-timeline-duration:focus-within {
+  background: rgba(255, 255, 255, 0.12);
+  outline-color: rgba(255, 255, 255, 0.95);
+}
+
+.tool-timeline-duration-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+}
+
+.tool-timeline-duration-input:focus {
+  color: #ffffff;
+}
+
+.tool-timeline-duration-unit {
+  flex: none;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tool-timeline-play,
-  .tool-timeline-fill {
+  .tool-timeline-track,
+  .tool-timeline-duration {
     transition: none;
   }
 }

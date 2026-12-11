@@ -4,7 +4,7 @@ import type { LightDrag } from './controls'
 import { exportVideo, videoFileName } from './exportVideo'
 import { motionLine, startShare } from './motion'
 import { drawPixelsWith, evenPace, keepPace, keptPace, measurePace, paceKey, paceRenderer, type Pace } from './motionPace'
-import { lineAtTime, TIMELINE_SECONDS } from './motionTimeline'
+import { clampDuration, lineAtTime, TIMELINE_SECONDS } from './motionTimeline'
 import { TimelineClock, type Playhead } from './timelineClock'
 import { lightScene, picksAspect, toolScene, type ScenePicks } from './toolScene'
 
@@ -19,8 +19,10 @@ const isAbort = (error: unknown) => error instanceof DOMException && error.name 
 export type ScrubPhase = 'start' | 'move' | 'end'
 
 export interface TimelineControls {
-  /** The playhead, 0 to TIMELINE_SECONDS. */
+  /** The playhead, 0 to `duration`. */
   time: number
+  /** Total timeline length in seconds. */
+  duration: number
   playing: boolean
   /**
    * The light's line at the playhead while the timeline is in use (playing, scrubbing, or the playhead before the end);
@@ -33,6 +35,8 @@ export interface TimelineControls {
   scrub: (seconds: number, phase: ScrubPhase) => void
   /** Puts the playhead at `seconds` and stops it: the arrow keys. */
   seek: (seconds: number) => void
+  /** Sets total timeline duration, updating the timescale and keeping the playhead valid. */
+  setDuration: (seconds: number) => void
   pause: () => void
   toEnd: () => void
   /** Starts measuring the path's pace if it isn't known: when the pointer or the focus comes to the timeline. */
@@ -42,13 +46,16 @@ export interface TimelineControls {
 }
 
 /**
- * The timeline (owner, 2026-11-30): its playhead moves the light's line along the path, the dragged line or the
- * mood's default line, with Export video's timing. A new `key` (`timelineKey`) puts the playhead back at the end.
- * `onUse` is called on every use, so the default line can stay as the line, as if it had been dragged.
+ * The timeline (owner, 2026-11-30, 2026-12-09, 2026-12-10 and 2026-12-11): its playhead moves the light's line along
+ * the path, the dragged line or the mood's default line, with Export video's timing. A new `key` (`timelineKey`) puts
+ * the playhead back at the end while preserving the chosen duration. `onUse` is called on every use, so the default
+ * line can stay as the line, as if it had been dragged.
  */
 export function useTimeline(picks: ScenePicks, path: LightDrag, key: string, onUse: () => void): TimelineControls {
+  const [duration, setDurationState] = useState(TIMELINE_SECONDS)
   const [playhead, setPlayhead] = useState<Playhead>({ time: TIMELINE_SECONDS, playing: false })
   const [clock] = useState(() => new TimelineClock({ onChange: setPlayhead }))
+  const durationRef = useRef(duration)
   // The key the timeline was last used at, or null after a change: the playhead then shows the end from the first
   // render with the new key, and the clock stops before the next paint.
   const [usedKey, setUsedKey] = useState<string | null>(null)
@@ -122,13 +129,14 @@ export function useTimeline(picks: ScenePicks, path: LightDrag, key: string, onU
   }
 
   const current = usedKey === key
-  const time = current ? playhead.time : TIMELINE_SECONDS
+  const time = current ? Math.min(playhead.time, duration) : duration
   const playing = current && playhead.playing
-  const inUse = playing || (current && scrubbing) || time < TIMELINE_SECONDS
-  const line = useMemo(() => (inUse ? lineAtTime(path, pace ?? evenPace(start), time) : null), [inUse, path, pace, start, time])
+  const inUse = playing || (current && scrubbing) || time < duration - 1e-6
+  const line = useMemo(() => (inUse ? lineAtTime(path, pace ?? evenPace(start), time, duration) : null), [inUse, path, pace, start, time, duration])
 
   return {
     time,
+    duration,
     playing,
     line,
     toggle() {
@@ -153,6 +161,13 @@ export function useTimeline(picks: ScenePicks, path: LightDrag, key: string, onU
       beginUse()
       clock.seek(seconds)
     },
+    setDuration(seconds) {
+      const clamped = clampDuration(seconds)
+      if (clamped === durationRef.current) return
+      durationRef.current = clamped
+      setDurationState(clamped)
+      clock.setDuration(clamped)
+    },
     pause: () => clock.pause(),
     toEnd() {
       clock.toEnd()
@@ -174,9 +189,15 @@ export interface VideoExportControls {
   progress: number
   /**
    * Exports the motion for these picks and line. `mix` is the link's mix value and `size` the image export's size
-   * request (`{ aspect: '16:9' }`), both for the file name.
+   * request (`{ aspect: '16:9' }`), both for the file name. `duration` sets the clip length in seconds.
    */
-  start: (picks: ScenePicks, drag: LightDrag | undefined, mix: string | null, size: Pick<ExportRequest, 'aspect' | 'width' | 'height'>) => void
+  start: (
+    picks: ScenePicks,
+    drag: LightDrag | undefined,
+    mix: string | null,
+    size: Pick<ExportRequest, 'aspect' | 'width' | 'height'>,
+    duration?: number,
+  ) => void
   cancel: () => void
 }
 
@@ -198,7 +219,13 @@ export function useVideoExport(): VideoExportControls {
     [],
   )
 
-  async function run(picks: ScenePicks, drag: LightDrag | undefined, mix: string | null, size: Pick<ExportRequest, 'aspect' | 'width' | 'height'>) {
+  async function run(
+    picks: ScenePicks,
+    drag: LightDrag | undefined,
+    mix: string | null,
+    size: Pick<ExportRequest, 'aspect' | 'width' | 'height'>,
+    duration?: number,
+  ) {
     if (controllerRef.current) return
     const controller = new AbortController()
     controllerRef.current = controller
@@ -214,6 +241,7 @@ export function useVideoExport(): VideoExportControls {
         lookKey: lookKey(picks),
         frame: picks.frame,
         fileName: videoFileName(toolScene(picks, drag), picks.pack, size, { drag, mix }),
+        duration,
         signal: controller.signal,
         onProgress: setProgress,
       })
@@ -235,7 +263,7 @@ export function useVideoExport(): VideoExportControls {
   return {
     status,
     progress,
-    start: (picks, drag, mix, size) => void run(picks, drag, mix, size),
+    start: (picks, drag, mix, size, duration) => void run(picks, drag, mix, size, duration),
     cancel: () => controllerRef.current?.abort(),
   }
 }

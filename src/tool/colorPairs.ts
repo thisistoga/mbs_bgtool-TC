@@ -34,7 +34,7 @@ export const COLOR_PAIRS: Readonly<Record<PackId, readonly ColorPair[]>> = {
   atmospheric: [
     { name: 'Blue & Ice', colors: [['Meta Blue', 60], ['Ice', 40]] },
     { name: 'Steel & Ice', colors: [['Steel', 50], ['Ice', 50]] },
-    { name: 'Blue & Slate', colors: [['Meta Blue', 60], ['Slate', 40]] },
+    { name: 'Blue & Steel', colors: [['Meta Blue', 60], ['Steel', 40]] },
   ],
 }
 

@@ -366,7 +366,7 @@ export function Tool({ searchParams }: { searchParams: SearchParams }) {
 
   function startVideo() {
     timeline.pause()
-    video.start(picks, drag, customMix(state), exportRequest(format === 'custom' ? frame : format))
+    video.start(picks, drag, customMix(state), exportRequest(format === 'custom' ? frame : format), timeline.duration)
   }
 
   const videoRow = <VideoExportRow status={video.status} progress={video.progress} onExport={startVideo} onCancel={video.cancel} />
@@ -375,6 +375,7 @@ export function Tool({ searchParams }: { searchParams: SearchParams }) {
   const timelineBar = (
     <Timeline
       time={timeline.time}
+      duration={timeline.duration}
       playing={timeline.playing}
       onToggle={() => {
         setDragHint(false)
@@ -387,6 +388,10 @@ export function Tool({ searchParams }: { searchParams: SearchParams }) {
       onSeek={(seconds) => {
         setDragHint(false)
         timeline.seek(seconds)
+      }}
+      onDurationChange={(seconds) => {
+        setDragHint(false)
+        timeline.setDuration(seconds)
       }}
       onPrepare={timeline.prepare}
     />

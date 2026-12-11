@@ -141,4 +141,40 @@ describe('the playhead', () => {
     h.step(100)
     expect(h.last()!.time).toBeCloseTo(1.6, 9)
   })
+
+  it('updates duration: stays at the new end if resting at the end, or clamps otherwise', () => {
+    const h = harness()
+    expect(h.clock.time).toBe(5)
+    h.clock.setDuration(8)
+    expect(h.clock.duration).toBe(8)
+    expect(h.clock.time).toBe(8)
+
+    h.clock.seek(6)
+    h.clock.setDuration(3)
+    expect(h.clock.duration).toBe(3)
+    expect(h.clock.time).toBe(3)
+
+    h.clock.seek(1.5)
+    h.clock.setDuration(10)
+    expect(h.clock.time).toBe(1.5)
+
+    // Playing respects the updated duration.
+    h.clock.setDuration(3)
+    h.clock.toEnd()
+    h.clock.play()
+    expect(h.last()).toEqual({ time: 0, playing: true })
+    h.step(2900)
+    expect(h.clock.playing).toBe(true)
+    h.step(200)
+    expect(h.last()).toEqual({ time: 3, playing: false })
+  })
+
+  it('stops cleanly at the new end when duration is shortened past current playback time', () => {
+    const h = harness()
+    h.clock.play()
+    h.step(2500)
+    h.clock.setDuration(2)
+    expect(h.last()).toEqual({ time: 2, playing: false })
+    expect(h.hasFrame()).toBe(false)
+  })
 })
