@@ -110,6 +110,8 @@ const CANT_DRAW_STYLE: CSSProperties = {
 }
 
 const DRAG_HINT = 'Drag to reposition the gradient'
+/** The sample headline, to see how a background holds type (Toga, 2026-12-11). On the preview only, never exported. */
+const HEADLINE = 'Lorem ipsum dolor sit amet consectetur'
 
 const sizeKey = (size: Box) => `${size.width}x${size.height}`
 
@@ -120,6 +122,8 @@ export interface PreviewProps {
   paused: boolean
   /** Shows the drag hint on the image once the image is drawn. */
   hint: boolean
+  /** The sample headline over the image: at the left, or centered with centered text; none when left out. */
+  headline?: 'left' | 'center'
   /**
    * The line being dragged, from the press point to the pointer, in frame units measured from the image: at most
    * once per animation frame. A drag can start anywhere in the stage around the image.
@@ -139,7 +143,7 @@ export interface PreviewProps {
   below?: ReactNode
 }
 
-export function Preview({ scene, exportSize, paused, hint, onDrag, onDragging, onReset, onSettle, path = null, pathEnd = null, below }: PreviewProps) {
+export function Preview({ scene, exportSize, paused, hint, headline, onDrag, onDragging, onReset, onSettle, path = null, pathEnd = null, below }: PreviewProps) {
   const stageRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const belowRef = useRef<HTMLDivElement>(null)
@@ -395,6 +399,11 @@ export function Preview({ scene, exportSize, paused, hint, onDrag, onDragging, o
               </g>
             ))}
           </svg>
+          {headline && !cantDraw && (
+            <p aria-hidden="true" className="tool-headline" data-align={headline}>
+              {HEADLINE}
+            </p>
+          )}
           <p aria-hidden="true" className="tool-hint" data-shown={showDragHint || undefined}>
             {DRAG_HINT}
           </p>

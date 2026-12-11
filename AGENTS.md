@@ -602,6 +602,20 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   yellow and cream. Yellow alone is then a nearly flat yellow field.
   Bold's other colors keep the 90% rule above (`uMixSoftenFull` in
   `src/light/color/stage.ts` and `src/light/color/stageGlsl.ts`).
+- A sample headline can be shown over the preview (Toga, 2026-12-11:
+  "add a new feature that uses the font in the layout as a way to test
+  whether a gradient is working with typography", "a lorem ipsum headline
+  that's maybe 5 to 7 words long", "the option to position it either
+  left-aligned or center-aligned with center text alignment"). A last
+  step in the panel, "Test with a headline", has Off, Left and Center;
+  Off is the default. The headline reads "Lorem ipsum dolor sit amet
+  consectetur" in Optimistic Medium, white, at the middle of the image's
+  height, sized from the image so it keeps its place in every format.
+  It is on the preview only: not in the exports, the link or the
+  history. In Toga's version this replaces the owner's removal of the
+  sample headline toggle on 2026-11-09 (`HeadlinePicker` in
+  `src/tool/panelPickers.tsx`, `src/tool/Preview.tsx`, `.tool-headline`
+  in `src/styles/tool.css`).
 - The color sliders sit under a row named "Refine" that shows and hides
   them (Toga, 2026-12-10: "make a show/hide for the sliders and call it
   'refine' for now"). They are hidden when the page loads, and the row

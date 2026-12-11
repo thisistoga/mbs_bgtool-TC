@@ -37,7 +37,7 @@ import { FormatPicker } from './FormatPicker'
 import { motionLine, SHOW_MOTION } from './motion'
 import { timelineKey } from './motionTimeline'
 import { CHOICE_PATH, shownChoice, type MoodChoice } from './moodChoices'
-import { ChoicePicker, FilterPicker, MoodPicker, PackPicker, PairPicker } from './panelPickers'
+import { ChoicePicker, FilterPicker, HeadlinePicker, MoodPicker, PackPicker, PairPicker, type HeadlineChoice } from './panelPickers'
 import { Preview } from './Preview'
 import { Refine } from './Refine'
 import { copyText, LINK_COPIED, LINK_NOT_COPIED, shareLink } from './share'
@@ -120,6 +120,8 @@ export function Tool({ searchParams }: { searchParams: SearchParams }) {
   // The drag hint shows on every page load until the first drag or the first use of a control in the panel
   // (owner, 2026-11-06 and 2026-11-09).
   const [dragHint, setDragHint] = useState(true)
+  // The sample headline on the preview. It is not in the link, the history or the exports.
+  const [headline, setHeadline] = useState<HeadlineChoice>('off')
   // The toast after Share (owner, 2026-11-17): its text, a new id for each press so a screen reader says it again,
   // and whether it shows or is fading out.
   const [toast, setToast] = useState<{ text: string; id: number; shown: boolean } | null>(null)
@@ -408,6 +410,7 @@ export function Tool({ searchParams }: { searchParams: SearchParams }) {
           exportSize={frame}
           paused={exportStatus === 'busy'}
           hint={dragHint}
+          headline={headline === 'off' ? undefined : headline}
           onDrag={dragLine}
           onDragging={handleDragging}
           onReset={resetLight}
@@ -519,6 +522,12 @@ export function Tool({ searchParams }: { searchParams: SearchParams }) {
                 </>
               ),
               card: 'export',
+            },
+            {
+              paths: [],
+              node: <HeadlinePicker value={headline} onChange={setHeadline} />,
+              card: 'headline',
+              step: 'Test with a headline',
             },
           ]}
           labels={labels}

@@ -188,3 +188,38 @@ export function FilterPicker({ value, onChange }: { value: FilterChoice; onChang
     />
   )
 }
+
+/** Where the sample headline sits on the preview (Toga, 2026-12-11); off shows none. */
+export type HeadlineChoice = 'off' | 'left' | 'center'
+export const HEADLINE_PATH = 'headline'
+const HEADLINE_OPTIONS: readonly { value: HeadlineChoice; label: string }[] = [
+  { value: 'off', label: 'Off' },
+  { value: 'left', label: 'Left' },
+  { value: 'center', label: 'Center' },
+]
+const HEADLINE_ICONS: Readonly<Record<HeadlineChoice, ReactNode>> = {
+  off: FILTER_ICONS.none,
+  left: <path d="M3 5h14M3 10h9M3 15h12" />,
+  center: <path d="M3 5h14M5.5 10h9M4 15h12" />,
+}
+
+export function HeadlinePicker({ value, onChange }: { value: HeadlineChoice; onChange: (headline: HeadlineChoice) => void }) {
+  return (
+    <TilePicker
+      label="Headline"
+      untitled
+      path={HEADLINE_PATH}
+      kind="icon"
+      options={HEADLINE_OPTIONS}
+      value={value}
+      onChange={onChange}
+      tile={(option) => (
+        <Mark label={option.label}>
+          <svg className="tool-tile-icon" viewBox="0 0 20 20" aria-hidden="true">
+            {HEADLINE_ICONS[option.value]}
+          </svg>
+        </Mark>
+      )}
+    />
+  )
+}
