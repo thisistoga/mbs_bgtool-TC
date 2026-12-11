@@ -35,6 +35,7 @@ export function MoodPicker({ value, onChange }: { value: MoodId; onChange: (mood
   return (
     <TilePicker
       label="Mood"
+      untitled
       path="mood"
       kind="picture"
       options={MOOD_OPTIONS}
@@ -161,6 +162,7 @@ export function FilterPicker({ value, onChange }: { value: FilterChoice; onChang
   return (
     <TilePicker
       label="Filter"
+      untitled
       path={FILTER_DIAL_KEY}
       kind="icon"
       options={FILTER_OPTIONS}

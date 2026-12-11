@@ -474,7 +474,10 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   to save space"); before that the names were under the strips. No
   title shows over the pack strips (Toga, 2026-12-10: "remove the label
   'colors'"), and the card's info icon, which sat at the right of that
-  title (owner, 2026-11-12), is at the right of "Combination". The combinations
+  title (owner, 2026-11-12), is at the right of "Combination". The Mood
+  tiles and the Filter options have no title over them either (Toga,
+  2026-12-10: "Remove the 'filter' label and remove the 'mood' label");
+  "Position", "Shape" and "Combination" keep theirs. The combinations
   were stacked too until the circles took three to a row. In Toga's
   version this replaces the pack strips' two rows of two (owner,
   2026-11-13). A version with the combinations' names beside their strips
