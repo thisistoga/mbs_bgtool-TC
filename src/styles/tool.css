@@ -540,15 +540,27 @@
   white-space: nowrap;
 }
 
-/* Stacked tiles (the premade pairs): one to a row, the name beside the strip, all names starting at the same place. */
-.tool-tiles[data-stacked] .tool-tile {
-  grid-template-columns: minmax(0, 1fr) 96px;
-  align-items: center;
-  column-gap: 10px;
+/* Stacked tiles (the pack strips and the premade pairs; Toga, 2026-12-10): one to a row, the name under the strip and
+   left-aligned, closer to its own strip than to the next one. */
+.tool-tiles[data-stacked] {
+  --name-gap: 6px;
+}
+
+.tool-tiles[data-stacked] .tool-tiles-options {
+  gap: 10px;
 }
 
 .tool-tiles[data-stacked] .tool-tile > .tool-tile-label {
   text-align: left;
+}
+
+/* A thin line over a group of tiles that follows another in the same card (Colors, then Combination), inset like the
+   tiles. */
+.tool-tiles[data-divided]::before {
+  content: '';
+  height: 1px;
+  margin-bottom: 4px;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 /* Refine (Toga, 2026-12-10): a row that shows and hides the color sliders, drawn like a step title's button in the

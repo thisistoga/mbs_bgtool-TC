@@ -353,9 +353,10 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   (Format is a dropdown since 2026-11-17, below); the pictures are fixed
   renders from `scripts/light/panel-pictures.mjs`, not live, in the Atmospheric pack
   whichever pack is picked. No free color pickers: Colors shows each pack
-  as a strip of its exact hexes, and you pick a pack. The strips sit in two
+  as a strip of its exact hexes, and you pick a pack. The strips sat in two
   rows of two (owner, 2026-11-13: "can you make the color palettes 2 rows
-  of 2?"). Every option's name
+  of 2?") until Toga stacked them in Toga's version on 2026-12-10 (below).
+  Every option's name
   shows under its picture or strip, and inside the Filter options. The
   Filter options are rectangles of equal width that fill their row
   (owner, 2026-11-11: "can we have these be rectangular so they split the
@@ -437,11 +438,18 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   to simplify the choices people make": pick a pack, pick a premade
   combination, then "make very minor adjustments" with the sliders). The
   tiles are "All colors", which sets the pack's default mix, then three
-  pairs, one to a row with the name beside the strip (Toga, 2026-12-10:
-  "stack the color choices, instead of the grid layout"; they were two to
-  a row at first), each a strip of its colors as wide as their percents
+  pairs, each a strip of its colors as wide as their percents
   (`COLOR_PAIRS` in `src/tool/colorPairs.ts`, `PairPicker` in
-  `src/tool/panelPickers.tsx`). The pack strips stay two rows of two. Picking a pair turns the
+  `src/tool/panelPickers.tsx`). Everything in the Colors card is stacked
+  (Toga, 2026-12-10: "all the colors in the color module need to be
+  stacked, and similarly, all the labels for each color need to be under
+  the color, swatches, and left-aligned", with "a subtle, tasteful line
+  divider between the colors section and the combination section"): the
+  pack strips and the combinations are one to a row, each name under its
+  strip and left-aligned, with a thin line over "Combination". In Toga's
+  version this replaces the pack strips' two rows of two (owner,
+  2026-11-13). A version with the combinations' names beside their strips
+  was turned down the same day ("Okay, but no"). Picking a pair turns the
   pack's other colors off and sets the two at the pair's percents. A
   pair's ring shows while exactly its two colors are on, whatever their
   percents, so it stays through slider moves; "All colors" is ringed

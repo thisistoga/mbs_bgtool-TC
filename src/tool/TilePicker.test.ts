@@ -30,8 +30,10 @@ describe('panel tiles', () => {
     expect([0, 2, 4].map((i) => optionForKey('ArrowUp', i, 5, 2))).toEqual([4, 0, 2])
   })
 
-  it('lay the four pack strips out two to a row', () => {
-    expect(renderToStaticMarkup(createElement(PackPicker, { value: 'bold', onChange: () => {} }))).toContain('style="--tile-columns:2"')
+  it('stack the four pack strips one to a row (Toga, 2026-12-10)', () => {
+    const html = renderToStaticMarkup(createElement(PackPicker, { value: 'bold', onChange: () => {} }))
+    expect(html).toContain('style="--tile-columns:1"')
+    expect(html).toContain('data-stacked')
   })
 
   it('show the filters as buttons that share the row, each name inside its button', () => {

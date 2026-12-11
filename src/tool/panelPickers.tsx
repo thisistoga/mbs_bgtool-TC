@@ -68,8 +68,9 @@ export function ChoicePicker({ mood, value, onChange }: { mood: MoodId; value: M
 }
 
 /**
- * Each pack as a strip of its own colors in hue order, as the color rows and the pictures have them, two to a row
- * (owner, 2026-11-13: "can you make the color palettes 2 rows of 2?").
+ * Each pack as a strip of its own colors in hue order, as the color rows and the pictures have them, one to a row with
+ * its name under it, left-aligned (Toga, 2026-12-10: "all the colors in the color module need to be stacked"). They
+ * were two rows of two (owner, 2026-11-13).
  */
 export function PackPicker({ value, onChange }: { value: PackId; onChange: (pack: PackId) => void }) {
   return (
@@ -77,7 +78,7 @@ export function PackPicker({ value, onChange }: { value: PackId; onChange: (pack
       label="Colors"
       path={PACK_DIAL_KEY}
       kind="swatch"
-      columns={2}
+      stacked
       options={PACK_OPTIONS}
       value={value}
       onChange={onChange}
@@ -92,8 +93,8 @@ export function PackPicker({ value, onChange }: { value: PackId; onChange: (pack
 
 /**
  * The pack's premade pairs between its strips and the color sliders, after "All colors" (Toga, 2026-12-10), one to a
- * row with its name beside it ("stack the color choices, instead of the grid layout"). Each tile is a strip of the
- * colors the option turns on, in hue order, as wide as their percents.
+ * row with its name under it, left-aligned, like the pack strips, and a thin line between the two groups. Each tile is
+ * a strip of the colors the option turns on, in hue order, as wide as their percents.
  * The ringed tile is the one whose colors are on (`shownOption`); none is ringed for any other set of colors.
  */
 export function PairPicker({ pack: packId, mix, onChange }: { pack: PackId; mix: ColorMix; onChange: (mix: ColorMix) => void }) {
@@ -105,6 +106,7 @@ export function PairPicker({ pack: packId, mix, onChange }: { pack: PackId; mix:
       path={PAIR_PATH}
       kind="swatch"
       stacked
+      divided
       options={options}
       value={shownOption(packId, mix)}
       onChange={(name) => onChange(optionMix(packId, name))}

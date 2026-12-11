@@ -55,15 +55,17 @@ interface TilePickerProps<T extends string> {
   info?: ReactNode
   /** Tiles per row; all of them in one row when left out. */
   columns?: number
-  /** One tile per row with its name beside the face instead of under it. */
+  /** One tile per row, with its name under the face and left-aligned. */
   stacked?: boolean
+  /** A thin line over the group, between it and the group before it in the same card. */
+  divided?: boolean
 }
 
 /**
  * A panel choice drawn as rows of named tiles, the chosen one ringed. A radio group: the arrow keys move the choice,
  * and Tab reaches the chosen tile only, or the first while none is chosen.
  */
-export function TilePicker<T extends string>({ label, path, kind, options, value, onChange, tile, info, columns: perRow, stacked }: TilePickerProps<T>) {
+export function TilePicker<T extends string>({ label, path, kind, options, value, onChange, tile, info, columns: perRow, stacked, divided }: TilePickerProps<T>) {
   const columns = stacked ? 1 : (perRow ?? options.length)
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
   const chosen = options.find((option) => option.value === value)
@@ -78,7 +80,7 @@ export function TilePicker<T extends string>({ label, path, kind, options, value
   }
 
   return (
-    <div className="tool-tiles" data-kind={kind} data-stacked={stacked || undefined} role="radiogroup" aria-label={label}>
+    <div className="tool-tiles" data-kind={kind} data-stacked={stacked || undefined} data-divided={divided || undefined} role="radiogroup" aria-label={label}>
       <div className="tool-tiles-head">
         <span className="dialkit-select-label" aria-hidden="true">
           {label}
