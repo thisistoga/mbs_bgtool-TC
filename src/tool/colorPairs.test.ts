@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { getPack, PACK_IDS } from '@/light'
 import { defaultMix, linkMix, MIX_STEP, mixPercents, parseMix, formatMix, setStep } from '@/light/color/mix'
-import { ALL_COLORS, COLOR_PAIRS, optionMix, optionNames, pairMix, shownOption } from './colorPairs'
+import { ALL_COLORS, COLOR_PAIRS, optionMix, optionNames, pairMix, shownOption, startMix } from './colorPairs'
+import { openingState, parseQuery, toQuery } from './state'
 
 describe('the premade color pairs', () => {
   it('are three for every pack, each two of the pack\'s own colors, with the pairs Toga named in Bold', () => {
@@ -56,6 +57,20 @@ describe('the premade color pairs', () => {
       expect(optionNames(id), id).toEqual(withAll ? [ALL_COLORS, ...pairs] : pairs)
       expect(shownOption(id, defaultMix(getPack(id))), id).toBe(withAll ? ALL_COLORS : null)
     }
+  })
+
+  it('start each pack on its first option: the first pair in Bold and Elemental, "All colors" in Primary and Atmospheric', () => {
+    for (const id of PACK_IDS) expect(shownOption(id, startMix(id)), id).toBe(optionNames(id)[0])
+    expect(shownOption('bold', startMix('bold'))).toBe('Blue & Cyan')
+  })
+
+  it('open a plain link on its pack\'s first combination, and a link that names a pack as before', () => {
+    const plain = openingState({})
+    expect(shownOption(plain.pack, plain.mix)).toBe('Blue & Cyan')
+    // The address the page then writes names the mix, so a reload keeps it.
+    expect(openingState(new URLSearchParams(toQuery(plain))).mix).toEqual(plain.mix)
+    expect(openingState({ pack: 'bold', seed: '3' })).toEqual(parseQuery({ pack: 'bold', seed: '3' }))
+    expect(openingState({ mix: 'meta-blue:50,cyan:25,yellow:25' })).toEqual(parseQuery({ mix: 'meta-blue:50,cyan:25,yellow:25' }))
   })
 
   it('ring a pair while its two colors are on, through slider moves, "All colors" while every color is on, and nothing otherwise', () => {

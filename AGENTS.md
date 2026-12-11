@@ -441,7 +441,18 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   pairs; Bold and Elemental have only the three pairs (Toga, 2026-12-10:
   "Remove All colors option from Bold and Elemental"), so there nothing
   is ringed while every color is on, and the sliders under Refine are the
-  way back to more than two colors. Each option is a circle split top
+  way back to more than two colors. A pack starts on its first option
+  (Toga, 2026-12-10: "All colors for bold should never occur", "For each
+  color pack, make the first combination the default combination to
+  show"): picking a pack sets its first option's mix, the first pair in
+  Bold and Elemental and "All colors" in Primary and Atmospheric, and a
+  plain link opens on Bold's first pair (`startMix` in
+  `src/tool/colorPairs.ts`, `openingState` in `src/tool/state.ts`). In
+  Toga's version this replaces a new pack keeping Meta Blue's share. A
+  link that names a pack without `mix=` still opens on the pack's default
+  mix, so links made before keep their picture, and the MCP server's
+  links are unchanged; in Bold and Elemental every color can still be on
+  through those links or the sliders under Refine. Each option is a circle split top
   to bottom into equal parts, one for each of its colors, with its name
   centered under it, three to a row (Toga, 2026-12-10, with a sketch of
   two rows of three circles in two halves: "actually lets arrange it like

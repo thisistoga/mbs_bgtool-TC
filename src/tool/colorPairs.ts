@@ -74,6 +74,15 @@ export function optionMix(packId: PackId, name: string): ColorMix {
 }
 
 /**
+ * The mix a pack starts on: its first option's (Toga, 2026-12-10: "For each color pack, make the first combination the
+ * default combination to show"). That is "All colors" in Primary and Atmospheric and the first pair in Bold and
+ * Elemental, where the picture should not start on every color ("All colors for bold should never occur").
+ */
+export function startMix(packId: PackId): ColorMix {
+  return optionMix(packId, optionNames(packId)[0])
+}
+
+/**
  * The option the mix shows, by which colors are on: a pair while exactly its two colors are on, whatever their
  * percents, so the ring stays through slider adjustments; "All colors" while every color is on, in a pack that has
  * that option; null otherwise.

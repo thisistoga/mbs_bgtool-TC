@@ -1,6 +1,7 @@
 import { EXPORT_FORMATS, FORMAT_SIZES, getPack, isPackId, type ExportFormat, type FrameSize, type MoodId, type PackId, type RecipeId } from '@/light'
 import { hasLightMode, lightMix } from '@/light/color/lightMode'
 import { defaultMix, formatMix, parseMix, type ColorMix } from '@/light/color/mix'
+import { startMix } from './colorPairs'
 import { clampDrag, clampPoint, type LightDrag, type LightPoint } from './controls'
 import { clampSize, parseSize, sizeName } from './customSize'
 import { DEFAULT_FILTER, filterQuery, parseFilterQuery, type FilterChoice } from './filterControl'
@@ -195,6 +196,18 @@ export function parseQuery(query: QueryInput): ToolState {
     ...parseFilterQuery(query),
     light,
   }
+}
+
+/**
+ * The state the page opens on. A link that names neither a pack nor a mix (a plain link) opens on its pack's first
+ * combination (`startMix`; Toga, 2026-12-10), so Bold starts on its first pair, not on every color. A link that names a
+ * pack keeps the picture it was made for: without `mix=` that is still the pack's default mix.
+ */
+export function openingState(query: QueryInput): ToolState {
+  const state = parseQuery(query)
+  if (readParam(query, 'pack') !== undefined || readParam(query, 'mix') !== undefined) return state
+  const mix = startMix(state.pack)
+  return { ...state, mix: state.light ? lightMix(getPack(state.pack), mix) : mix }
 }
 
 /**

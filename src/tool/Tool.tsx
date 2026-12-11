@@ -7,10 +7,9 @@ import { DialStore, useDialKitController } from 'dialkit'
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { frameAspect, getPack, isPackId, type PackId } from '@/light'
 import { lightGroundIndex } from '@/light/color/lightMode'
-import { mixForPack } from '@/light/color/mix'
 import { COLOR_DESIGN_PACK } from '@/light/color/stage'
 import { clampDrag, keepsLine, type LightDrag } from './controls'
-import { PAIR_PATH } from './colorPairs'
+import { PAIR_PATH, startMix } from './colorPairs'
 import { clampSize, sizeName } from './customSize'
 import {
   buildDialConfig,
@@ -43,7 +42,7 @@ import { Preview } from './Preview'
 import { Refine } from './Refine'
 import { copyText, LINK_COPIED, LINK_NOT_COPIED, shareLink } from './share'
 import { SizeFields } from './SizeFields'
-import { customMix, frameSize, isMoodId, parseQuery, randomSeed, sceneLook, toQuery, type FormatChoice, type SearchParams, type ToolState } from './state'
+import { customMix, frameSize, isMoodId, openingState, parseQuery, randomSeed, sceneLook, toQuery, type FormatChoice, type SearchParams, type ToolState } from './state'
 import { Timeline } from './Timeline'
 import { toolScene, type ScenePicks } from './toolScene'
 import { ToolPanel } from './ToolPanel'
@@ -107,7 +106,7 @@ const inControl = (target: EventTarget | null) => target instanceof Element && t
 const PANEL_INFO = '.tool-info'
 
 export function Tool({ searchParams }: { searchParams: SearchParams }) {
-  const [start] = useState(() => parseQuery(searchParams))
+  const [start] = useState(() => openingState(searchParams))
   const panelMood = useSyncExternalStore(subscribePanel, readPanelMood, readNoMood)
   const mood = isMoodId(panelMood) ? panelMood : start.mood
   const panelFilter = useSyncExternalStore(subscribePanel, readPanelFilter, readNoMood)
@@ -289,14 +288,10 @@ export function Tool({ searchParams }: { searchParams: SearchParams }) {
     placeDrag(choice.drag && clampDrag(choice.drag))
   }
 
-  /**
-   * A new pack keeps Meta Blue's share, and its other colors share the rest evenly. In light mode the share counts
-   * with White or Ice back, so the new pack doesn't start from the light mix.
-   */
+  /** A new pack starts on its first combination (Toga, 2026-12-10), whatever the mix of the pack before it. */
   function choosePack(next: PackId) {
     if (next === pack) return
-    const from = fullPanelMix(pack, panelMix(dial.values, pack), groundShareRef.current)
-    DialStore.updateValues(PANEL_ID, { [PACK_DIAL_KEY]: next, [MIX_DIAL_KEY]: mixPanelValue(mixForPack(getPack(pack), from, getPack(next))) })
+    DialStore.updateValues(PANEL_ID, { [PACK_DIAL_KEY]: next, [MIX_DIAL_KEY]: mixPanelValue(startMix(next)) })
   }
 
   /** Custom size starts at the size of the frame shown, so the picture stays as it is until Width or Height changes. */
