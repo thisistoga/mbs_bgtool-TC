@@ -552,6 +552,11 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   a guess that Saffron disallows, became "Blue & Steel".
   `scripts/light/combo-sheet.mjs` renders every combination in each
   mood.
+- Elemental has a fourth combination, "Sand & Blue" (Toga, 2026-12-11:
+  "To the elemental palette, can we add sand to blue, as a color
+  combination as well?"). Sand is the pack's Tan. It sets Tan 50 and
+  Meta Blue 50, a guess. Saffron disallows Tan next to Meta Blue; it is
+  in because Toga asked for it.
 - (taken out 2026-12-11) Sunrise with exactly two colors on is two zones, one per color (Toga,
   2026-12-10: "the shadow shouldn't be a different hue. We shouldn't be
   creating green, sand, green. It should just be creating sand, green",
