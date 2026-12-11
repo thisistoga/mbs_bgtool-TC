@@ -563,17 +563,19 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   was one color mixed with white. The MCP server still asks for two
   colors. `scripts/light/one-color-sheet.mjs` renders every color alone
   in each mood.
-- Sunrise and Rush pictures with one or two colors on have softer
-  shadows (Toga, 2026-12-10: "please soften the shadow effect, its really
+- Sunrise pictures with one or two colors on have softer shadows (Toga, 2026-12-10: "please soften the shadow effect, its really
   muddying the colors", then of Yellow with Orange-red going olive and
   maroon: "look at how muddy this is"). A light color drawn in dim light
   is a muddy shade: dark Yellow is olive and brown. So a color below its
   own swatch's light rises toward 0.8 of it, and its shadow is a deeper
   shade that still reads as the color (Yellow's a gold, Orange-red's a
   red, Meta Blue's a deep blue). The rise fades out toward black, and the
-  dark colors, whose swatches are dark, barely move. Contour is left out:
-  there the rise turned the faint haze inside a rim into a blot of color.
-  Three or more colors and light mode draw as before (`SOFTEN_FLOOR`,
+  dark colors, whose swatches are dark, barely move. It is Sunrise only
+  (Toga, 2026-12-10: "Remember, we're focusing on Sunrise right now"):
+  Rush and Contour draw as before, and in Contour the rise had turned
+  the faint haze inside a rim into a blot of color. Until Toga says
+  otherwise, picture changes in Toga's version go to Sunrise only. Three
+  or more colors and light mode draw as before (`SOFTEN_FLOOR`,
   `SOFTEN_FROM` and `softenLight` in `src/light/color/stageGlsl.ts`,
   `uMixSoften` in `src/light/color/stage.ts`;
   `scripts/light/shadow-sheet.mjs` renders the sheet). A first version

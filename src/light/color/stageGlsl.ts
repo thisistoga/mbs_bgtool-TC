@@ -15,7 +15,7 @@ const NEAR_BLACK = [0.045, 0.085] as const
  * muddying the colors", then of Yellow with Orange-red going olive and maroon: "look at how muddy this is"). A color
  * below its own swatch's light (cube root of luminance) rises toward SOFTEN_FLOOR of it, so its shadow is a deeper
  * shade that still reads as the color: Yellow's a gold, not olive or brown. The rise fades out over SOFTEN_FROM toward
- * black, so near-black stays as it is. Contour is left out (stage.ts).
+ * black, so near-black stays as it is. Sunrise only (stage.ts).
  */
 const SOFTEN_FLOOR = 0.8
 const SOFTEN_FROM = [0.06, 0.4] as const
