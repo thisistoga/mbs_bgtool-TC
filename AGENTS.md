@@ -438,7 +438,10 @@ On 2026-11-12 at 8:26 AM the owner asked for no major changes ("i think we're ge
   to simplify the choices people make": pick a pack, pick a premade
   combination, then "make very minor adjustments" with the sliders). The
   tiles are "All colors", which sets the pack's default mix, then three
-  pairs, each a strip of its colors as wide as their percents
+  pairs; Bold and Elemental have only the three pairs (Toga, 2026-12-10:
+  "Remove All colors option from Bold and Elemental"), so there nothing
+  is ringed while every color is on, and the sliders under Refine are the
+  way back to more than two colors. Each pair is a strip of its colors as wide as their percents
   (`COLOR_PAIRS` in `src/tool/colorPairs.ts`, `PairPicker` in
   `src/tool/panelPickers.tsx`). Everything in the Colors card is stacked
   (Toga, 2026-12-10: "all the colors in the color module need to be

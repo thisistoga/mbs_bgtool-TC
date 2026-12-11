@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getPack, PACK_IDS } from '@/light'
 import { defaultMix, linkMix, MIX_STEP, mixPercents, parseMix, formatMix, setStep } from '@/light/color/mix'
-import { ALL_COLORS, COLOR_PAIRS, optionMix, pairMix, shownOption } from './colorPairs'
+import { ALL_COLORS, COLOR_PAIRS, optionMix, optionNames, pairMix, shownOption } from './colorPairs'
 
 describe('the premade color pairs', () => {
   it('are three for every pack, each two of the pack\'s own colors, with the pairs Toga named in Bold', () => {
@@ -49,13 +49,23 @@ describe('the premade color pairs', () => {
     for (const id of PACK_IDS) expect(optionMix(id, ALL_COLORS)).toEqual(defaultMix(getPack(id)))
   })
 
+  it('start with "All colors" in Primary and Atmospheric only; Bold and Elemental list just their pairs and ring nothing while every color is on', () => {
+    for (const id of PACK_IDS) {
+      const pairs = COLOR_PAIRS[id].map((pair) => pair.name)
+      const withAll = id === 'primary' || id === 'atmospheric'
+      expect(optionNames(id), id).toEqual(withAll ? [ALL_COLORS, ...pairs] : pairs)
+      expect(shownOption(id, defaultMix(getPack(id))), id).toBe(withAll ? ALL_COLORS : null)
+    }
+  })
+
   it('ring a pair while its two colors are on, through slider moves, "All colors" while every color is on, and nothing otherwise', () => {
     const bold = getPack('bold')
     const [blueCyan] = COLOR_PAIRS.bold
     const picked = pairMix(bold, blueCyan)
     expect(shownOption('bold', picked)).toBe(blueCyan.name)
     expect(shownOption('bold', setStep(bold, picked, 0, 0.75))).toBe(blueCyan.name)
-    expect(shownOption('bold', defaultMix(bold))).toBe(ALL_COLORS)
+    expect(shownOption('primary', defaultMix(getPack('primary')))).toBe(ALL_COLORS)
+    expect(shownOption('atmospheric', defaultMix(getPack('atmospheric')))).toBe(ALL_COLORS)
     // Cyan and Orange-red is no premade pair, and three colors are neither a pair nor all.
     expect(shownOption('bold', parseMix(bold, 'cyan:50,orange-red:50'))).toBeNull()
     expect(shownOption('bold', parseMix(bold, 'meta-blue:50,cyan:25,yellow:25'))).toBeNull()

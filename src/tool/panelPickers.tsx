@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { getPack, type MoodId, type PackId } from '@/light'
 import type { ColorMix } from '@/light/color/mix'
 import { hueOrder } from '@/light/color/packs'
-import { ALL_COLORS, COLOR_PAIRS, optionMix, PAIR_PATH, shownOption } from './colorPairs'
+import { optionMix, optionNames, PAIR_PATH, shownOption } from './colorPairs'
 import { MOOD_OPTIONS, PACK_DIAL_KEY, PACK_OPTIONS } from './dialConfig'
 import { FILTER_DIAL_KEY, FILTER_OPTIONS, type FilterChoice } from './filterControl'
 import { InfoTip } from './InfoTip'
@@ -92,14 +92,15 @@ export function PackPicker({ value, onChange }: { value: PackId; onChange: (pack
 }
 
 /**
- * The pack's premade pairs between its strips and the color sliders, after "All colors" (Toga, 2026-12-10), one to a
+ * The pack's premade pairs between its strips and the color sliders, after "All colors" in Primary and Atmospheric
+ * (Toga, 2026-12-10; Bold and Elemental have no "All colors"), one to a
  * row with its name under it, left-aligned, like the pack strips, and a thin line between the two groups. Each tile is
  * a strip of the colors the option turns on, in hue order, as wide as their percents.
  * The ringed tile is the one whose colors are on (`shownOption`); none is ringed for any other set of colors.
  */
 export function PairPicker({ pack: packId, mix, onChange }: { pack: PackId; mix: ColorMix; onChange: (mix: ColorMix) => void }) {
   const pack = getPack(packId)
-  const options = [ALL_COLORS, ...COLOR_PAIRS[packId].map((pair) => pair.name)].map((name) => ({ value: name, label: name }))
+  const options = optionNames(packId).map((name) => ({ value: name, label: name }))
   return (
     <TilePicker
       label="Combination"

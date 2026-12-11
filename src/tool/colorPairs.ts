@@ -40,6 +40,18 @@ export const COLOR_PAIRS: Readonly<Record<PackId, readonly ColorPair[]>> = {
 export const ALL_COLORS = 'All colors'
 
 /**
+ * The packs whose options start with "All colors". Bold and Elemental have only their pairs (Toga, 2026-12-10: "Remove
+ * All colors option from Bold and Elemental"), so there every color is on only until a pair is picked, or again once
+ * the sliders turn the others back on.
+ */
+export const ALL_COLORS_PACKS: readonly PackId[] = ['primary', 'atmospheric']
+
+/** The names of the pack's options in panel order: "All colors" where the pack has it, then its pairs. */
+export function optionNames(packId: PackId): string[] {
+  return [...(ALL_COLORS_PACKS.includes(packId) ? [ALL_COLORS] : []), ...COLOR_PAIRS[packId].map((pair) => pair.name)]
+}
+
+/**
  * The options' key in the panel, set on their tiles as `data-dial-path` (TilePicker). No DialKit control has it, so
  * their slot sits right after the pack strips' (ToolPanel), and no link parameter has it either: a link keeps a pair as
  * its `mix=`.
@@ -63,12 +75,13 @@ export function optionMix(packId: PackId, name: string): ColorMix {
 
 /**
  * The option the mix shows, by which colors are on: a pair while exactly its two colors are on, whatever their
- * percents, so the ring stays through slider adjustments; "All colors" while every color is on; null otherwise.
+ * percents, so the ring stays through slider adjustments; "All colors" while every color is on, in a pack that has
+ * that option; null otherwise.
  */
 export function shownOption(packId: PackId, mix: ColorMix): string | null {
   const pack = getPack(packId)
   const on = pack.colors.filter((_, index) => isColorOn(mix, index)).map((color) => color.name)
-  if (on.length === pack.colors.length) return ALL_COLORS
+  if (on.length === pack.colors.length) return ALL_COLORS_PACKS.includes(packId) ? ALL_COLORS : null
   const pair = COLOR_PAIRS[packId].find((candidate) => on.length === candidate.colors.length && candidate.colors.every(([name]) => on.includes(name)))
   return pair?.name ?? null
 }
